@@ -1,0 +1,2306 @@
+{
+  "batch_id": "fbfc1db9-c01f-4f4e-891d-ded3b96a45e6",
+  "created_at": "2026-11-17T09:47:36.005783Z",
+  "request": {
+    "pairs": [
+      "BTC-USD",
+      "ETH-USD",
+      "SOL-USD",
+      "XRP-USD",
+      "ADA-USD",
+      "DOGE-USD",
+      "LTC-USD",
+      "LINK-USD",
+      "AVAX-USD",
+      "DOT-USD"
+    ],
+    "side": "buy",
+    "amount_per_pair": 10000.0,
+    "venue": "kraken",
+    "order_type": "market",
+    "limit_price": null,
+    "max_total_cost_pct": 0.8,
+    "trading_fee_pct": 0.4,
+    "involves_onchain_transfer": false,
+    "expected_confirmation_minutes": null,
+    "risk_preference": "balanced"
+  },
+  "lowest_risk_pair": "ADA-USD",
+  "highest_risk_pair": "ETH-USD",
+  "comparisons": [
+    {
+      "rank": 1,
+      "pair": "ADA-USD",
+      "risk_score": 47.18,
+      "assessment": {
+        "assessment_id": "4f3a9708-0157-4eed-9e3f-0e4c9daa9ef6",
+        "created_at": "2026-11-17T09:47:38.359531Z",
+        "request": {
+          "pair": "ADA-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.22 秒",
+              "observed": 0.215272,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 241.10 倍",
+              "observed": 241.09963866793095,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 160 秒",
+              "observed": 160.365054,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0016%",
+              "observed": 0.0016379211504683616,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "low",
+        "recommendation": "当前证据范围内风险可接受，但结论仅适用于本次请求的场所和时点。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4372%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 0.1526325,
+              "best_executable_price": 0.152651,
+              "target_base_quantity": 65516.84601903,
+              "filled_base_quantity": 65516.84601903,
+              "vwap": 0.15268935,
+              "spread_pct": 0.024241,
+              "spread_cost_pct": 0.012121,
+              "book_impact_pct": 0.025123,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.437244,
+              "coverage_ratio": 241.0996
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:40.149782Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "low",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 65.0 分位，处于正常范围。",
+            "metrics": {
+              "rv_1h_pct": 0.698871,
+              "rv_24h_pct": 3.933753,
+              "max_drawdown_24h_pct": 2.850809,
+              "max_drawdown_7d_pct": 3.902281,
+              "historical_percentile": 65.0,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:40.365191Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.22 秒",
+                  "observed": 0.215272,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 241.10 倍",
+                  "observed": 241.09963866793095,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 160 秒",
+                  "observed": 160.365054,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0016%",
+                  "observed": 0.0016379211504683616,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:38.359531Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:40.149782+00:00",
+          "book_levels": {
+            "bids": 826,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 0.152635,
+          "cross_source_time": "2026-11-17T09:47:37.552949+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：低风险。当前证据范围内风险可接受，但结论仅适用于本次请求的场所和时点。**\n\n- 场所：kraken\n- 交易对：ADA-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4372%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:40.149782+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：0.1526325\n  - 最优可成交价：0.152651\n  - 目标基础资产数量：65516.84601903\n  - 可模拟成交基础资产数量：65516.84601903\n  - 模拟成交均价 VWAP：0.15268935\n  - 买卖价差 (%)：0.024241\n  - 价差成本 (%)：0.012121\n  - 订单簿冲击 (%)：0.025123\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.437244\n  - 订单簿覆盖倍数：241.0996\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：低\n\n24小时实现波动率位于历史第 65.0 分位，处于正常范围。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.698871\n  - 24小时实现波动率 (%)：3.933753\n  - 24小时最大回撤 (%)：2.850809\n  - 7天最大回撤 (%)：3.902281\n  - 历史分位：65.0\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:40.365191+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:38.359531+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.22 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 241.10 倍\n  - candle_age：PASS；最新K线年龄 160 秒\n  - cross_source：PASS；跨源中间价偏差 0.0016%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken ADA-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 2,
+      "pair": "DOT-USD",
+      "risk_score": 49.33,
+      "assessment": {
+        "assessment_id": "5a957762-3cb3-4f51-b29e-1d1715d9856c",
+        "created_at": "2026-11-17T09:47:40.371122Z",
+        "request": {
+          "pair": "DOT-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.21 秒",
+              "observed": 0.211043,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 92.80 倍",
+              "observed": 92.79758449233212,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 162 秒",
+              "observed": 162.314159,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0137%",
+              "observed": 0.01374287088574177,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "low",
+        "recommendation": "当前证据范围内风险可接受，但结论仅适用于本次请求的场所和时点。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4703%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 0.72765,
+              "best_executable_price": 0.7277,
+              "target_base_quantity": 13742.87088573,
+              "filled_base_quantity": 13742.87088573,
+              "vwap": 0.72816138,
+              "spread_pct": 0.013743,
+              "spread_cost_pct": 0.006871,
+              "book_impact_pct": 0.063407,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.470279,
+              "coverage_ratio": 92.7976
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:42.103116Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "low",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 66.7 分位，处于正常范围。",
+            "metrics": {
+              "rv_1h_pct": 0.68995,
+              "rv_24h_pct": 4.032779,
+              "max_drawdown_24h_pct": 2.893285,
+              "max_drawdown_7d_pct": 3.044827,
+              "historical_percentile": 66.67,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:42.314349Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.21 秒",
+                  "observed": 0.211043,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 92.80 倍",
+                  "observed": 92.79758449233212,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 162 秒",
+                  "observed": 162.314159,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0137%",
+                  "observed": 0.01374287088574177,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:40.371122Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:42.103116+00:00",
+          "book_levels": {
+            "bids": 307,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 0.7275499999999999,
+          "cross_source_time": "2026-11-17T09:47:39+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：低风险。当前证据范围内风险可接受，但结论仅适用于本次请求的场所和时点。**\n\n- 场所：kraken\n- 交易对：DOT-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4703%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:42.103116+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：0.72765\n  - 最优可成交价：0.7277\n  - 目标基础资产数量：13742.87088573\n  - 可模拟成交基础资产数量：13742.87088573\n  - 模拟成交均价 VWAP：0.72816138\n  - 买卖价差 (%)：0.013743\n  - 价差成本 (%)：0.006871\n  - 订单簿冲击 (%)：0.063407\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.470279\n  - 订单簿覆盖倍数：92.7976\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：低\n\n24小时实现波动率位于历史第 66.7 分位，处于正常范围。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.68995\n  - 24小时实现波动率 (%)：4.032779\n  - 24小时最大回撤 (%)：2.893285\n  - 7天最大回撤 (%)：3.044827\n  - 历史分位：66.67\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:42.314349+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:40.371122+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.21 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 92.80 倍\n  - candle_age：PASS；最新K线年龄 162 秒\n  - cross_source：PASS；跨源中间价偏差 0.0137%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken DOT-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 3,
+      "pair": "DOGE-USD",
+      "risk_score": 51.09,
+      "assessment": {
+        "assessment_id": "2ee688c8-2f00-48e3-80a5-84593ea2ef4e",
+        "created_at": "2026-11-17T09:47:38.421307Z",
+        "request": {
+          "pair": "DOGE-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.21 秒",
+              "observed": 0.208714,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 292.18 倍",
+              "observed": 292.17980528929473,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 161 秒",
+              "observed": 161.137623,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0130%",
+              "observed": 0.012968752133012467,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "medium",
+        "recommendation": "建议调整交易条件或补齐证据后再执行。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4204%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 0.0586024,
+              "best_executable_price": 0.0586051,
+              "target_base_quantity": 170641.47543445,
+              "filled_base_quantity": 170641.47543445,
+              "vwap": 0.05861438,
+              "spread_pct": 0.009215,
+              "spread_cost_pct": 0.004607,
+              "book_impact_pct": 0.01583,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.420437,
+              "coverage_ratio": 292.1798
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:40.928909Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "medium",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 76.7 分位，波动偏高。",
+            "metrics": {
+              "rv_1h_pct": 0.44682,
+              "rv_24h_pct": 3.628794,
+              "max_drawdown_24h_pct": 2.455688,
+              "max_drawdown_7d_pct": 3.733482,
+              "historical_percentile": 76.67,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:41.137773Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.21 秒",
+                  "observed": 0.208714,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 292.18 倍",
+                  "observed": 292.17980528929473,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 161 秒",
+                  "observed": 161.137623,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0130%",
+                  "observed": 0.012968752133012467,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:38.421307Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:40.928909+00:00",
+          "book_levels": {
+            "bids": 683,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 0.058609999999999995,
+          "cross_source_time": "2026-11-17T09:47:37.122796+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：中风险。建议调整交易条件或补齐证据后再执行。**\n\n- 场所：kraken\n- 交易对：DOGE-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4204%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:40.928909+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：0.0586024\n  - 最优可成交价：0.0586051\n  - 目标基础资产数量：170641.47543445\n  - 可模拟成交基础资产数量：170641.47543445\n  - 模拟成交均价 VWAP：0.05861438\n  - 买卖价差 (%)：0.009215\n  - 价差成本 (%)：0.004607\n  - 订单簿冲击 (%)：0.01583\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.420437\n  - 订单簿覆盖倍数：292.1798\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：中\n\n24小时实现波动率位于历史第 76.7 分位，波动偏高。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.44682\n  - 24小时实现波动率 (%)：3.628794\n  - 24小时最大回撤 (%)：2.455688\n  - 7天最大回撤 (%)：3.733482\n  - 历史分位：76.67\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:41.137773+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:38.421307+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.21 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 292.18 倍\n  - candle_age：PASS；最新K线年龄 161 秒\n  - cross_source：PASS；跨源中间价偏差 0.0130%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken DOGE-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 4,
+      "pair": "LINK-USD",
+      "risk_score": 51.74,
+      "assessment": {
+        "assessment_id": "af0bdd8d-9e76-4c6a-b6f0-781bd86db9d8",
+        "created_at": "2026-11-17T09:47:38.564531Z",
+        "request": {
+          "pair": "LINK-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.21 秒",
+              "observed": 0.210565,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 172.64 倍",
+              "observed": 172.63751250652476,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 161 秒",
+              "observed": 160.567117,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0243%",
+              "observed": 0.02429623014439233,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "medium",
+        "recommendation": "建议调整交易条件或补齐证据后再执行。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4250%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 9.13722,
+              "best_executable_price": 9.13917,
+              "target_base_quantity": 1094.42478128,
+              "filled_base_quantity": 1094.42478128,
+              "vwap": 9.13950668,
+              "spread_pct": 0.042683,
+              "spread_cost_pct": 0.021341,
+              "book_impact_pct": 0.003685,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.425026,
+              "coverage_ratio": 172.6375
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:40.356552Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "medium",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 77.8 分位，波动偏高。",
+            "metrics": {
+              "rv_1h_pct": 0.549457,
+              "rv_24h_pct": 3.763859,
+              "max_drawdown_24h_pct": 3.134348,
+              "max_drawdown_7d_pct": 3.694572,
+              "historical_percentile": 77.78,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:40.567309Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.21 秒",
+                  "observed": 0.210565,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 172.64 倍",
+                  "observed": 172.63751250652476,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 161 秒",
+                  "observed": 160.567117,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0243%",
+                  "observed": 0.02429623014439233,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:38.564531Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:40.356552+00:00",
+          "book_levels": {
+            "bids": 1000,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 9.135,
+          "cross_source_time": "2026-11-17T09:47:38.431062+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：中风险。建议调整交易条件或补齐证据后再执行。**\n\n- 场所：kraken\n- 交易对：LINK-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4250%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:40.356552+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：9.13722\n  - 最优可成交价：9.13917\n  - 目标基础资产数量：1094.42478128\n  - 可模拟成交基础资产数量：1094.42478128\n  - 模拟成交均价 VWAP：9.13950668\n  - 买卖价差 (%)：0.042683\n  - 价差成本 (%)：0.021341\n  - 订单簿冲击 (%)：0.003685\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.425026\n  - 订单簿覆盖倍数：172.6375\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：中\n\n24小时实现波动率位于历史第 77.8 分位，波动偏高。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.549457\n  - 24小时实现波动率 (%)：3.763859\n  - 24小时最大回撤 (%)：3.134348\n  - 7天最大回撤 (%)：3.694572\n  - 历史分位：77.78\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:40.567309+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:38.564531+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.21 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 172.64 倍\n  - candle_age：PASS；最新K线年龄 161 秒\n  - cross_source：PASS；跨源中间价偏差 0.0243%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken LINK-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 5,
+      "pair": "AVAX-USD",
+      "risk_score": 52.06,
+      "assessment": {
+        "assessment_id": "ad7d3db0-fa5c-43a4-9908-e73e3d48cf40",
+        "created_at": "2026-11-17T09:47:40.371068Z",
+        "request": {
+          "pair": "AVAX-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.21 秒",
+              "observed": 0.211114,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 179.88 倍",
+              "observed": 179.8821511710989,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 163 秒",
+              "observed": 162.644926,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0000%",
+              "observed": 0.0,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "medium",
+        "recommendation": "建议调整交易条件或补齐证据后再执行。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4520%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 7.1465,
+              "best_executable_price": 7.149,
+              "target_base_quantity": 1399.28636395,
+              "filled_base_quantity": 1399.28636395,
+              "vwap": 7.15021745,
+              "spread_pct": 0.069964,
+              "spread_cost_pct": 0.034982,
+              "book_impact_pct": 0.017036,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.452018,
+              "coverage_ratio": 179.8822
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:42.433812Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "medium",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 75.6 分位，波动偏高。",
+            "metrics": {
+              "rv_1h_pct": 0.549824,
+              "rv_24h_pct": 4.129999,
+              "max_drawdown_24h_pct": 3.112519,
+              "max_drawdown_7d_pct": 4.925624,
+              "historical_percentile": 75.56,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:42.645082Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.21 秒",
+                  "observed": 0.211114,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 179.88 倍",
+                  "observed": 179.8821511710989,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 163 秒",
+                  "observed": 162.644926,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0000%",
+                  "observed": 0.0,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:40.371068Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:42.433812+00:00",
+          "book_levels": {
+            "bids": 550,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 7.1465,
+          "cross_source_time": "2026-11-17T09:47:40.141141+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：中风险。建议调整交易条件或补齐证据后再执行。**\n\n- 场所：kraken\n- 交易对：AVAX-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4520%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:42.433812+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：7.1465\n  - 最优可成交价：7.149\n  - 目标基础资产数量：1399.28636395\n  - 可模拟成交基础资产数量：1399.28636395\n  - 模拟成交均价 VWAP：7.15021745\n  - 买卖价差 (%)：0.069964\n  - 价差成本 (%)：0.034982\n  - 订单簿冲击 (%)：0.017036\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.452018\n  - 订单簿覆盖倍数：179.8822\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：中\n\n24小时实现波动率位于历史第 75.6 分位，波动偏高。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.549824\n  - 24小时实现波动率 (%)：4.129999\n  - 24小时最大回撤 (%)：3.112519\n  - 7天最大回撤 (%)：4.925624\n  - 历史分位：75.56\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:42.645082+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:40.371068+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.21 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 179.88 倍\n  - candle_age：PASS；最新K线年龄 163 秒\n  - cross_source：PASS；跨源中间价偏差 0.0000%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken AVAX-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 6,
+      "pair": "XRP-USD",
+      "risk_score": 52.18,
+      "assessment": {
+        "assessment_id": "25d7a5e3-2194-45e5-aaab-e9b1e3b5625e",
+        "created_at": "2026-11-17T09:47:36.006425Z",
+        "request": {
+          "pair": "XRP-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.21 秒",
+              "observed": 0.208776,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 709.50 倍",
+              "observed": 709.4961971410603,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 158 秒",
+              "observed": 158.42022,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0068%",
+              "observed": 0.006799269863018953,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "medium",
+        "recommendation": "建议调整交易条件或补齐证据后再执行。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4052%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 0.955985,
+              "best_executable_price": 0.95602,
+              "target_base_quantity": 10460.41517388,
+              "filled_base_quantity": 10460.41517388,
+              "vwap": 0.95603501,
+              "spread_pct": 0.007322,
+              "spread_cost_pct": 0.003661,
+              "book_impact_pct": 0.00157,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.405231,
+              "coverage_ratio": 709.4962
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:38.211444Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "medium",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 81.1 分位，波动偏高。",
+            "metrics": {
+              "rv_1h_pct": 0.650304,
+              "rv_24h_pct": 3.694194,
+              "max_drawdown_24h_pct": 3.080118,
+              "max_drawdown_7d_pct": 3.699805,
+              "historical_percentile": 81.11,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:38.420276Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.21 秒",
+                  "observed": 0.208776,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 709.50 倍",
+                  "observed": 709.4961971410603,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 158 秒",
+                  "observed": 158.42022,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0068%",
+                  "observed": 0.006799269863018953,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:36.006425Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:38.211444+00:00",
+          "book_levels": {
+            "bids": 1000,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 0.95605,
+          "cross_source_time": "2026-11-17T09:47:36.393409+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：中风险。建议调整交易条件或补齐证据后再执行。**\n\n- 场所：kraken\n- 交易对：XRP-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4052%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:38.211444+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：0.955985\n  - 最优可成交价：0.95602\n  - 目标基础资产数量：10460.41517388\n  - 可模拟成交基础资产数量：10460.41517388\n  - 模拟成交均价 VWAP：0.95603501\n  - 买卖价差 (%)：0.007322\n  - 价差成本 (%)：0.003661\n  - 订单簿冲击 (%)：0.00157\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.405231\n  - 订单簿覆盖倍数：709.4962\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：中\n\n24小时实现波动率位于历史第 81.1 分位，波动偏高。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.650304\n  - 24小时实现波动率 (%)：3.694194\n  - 24小时最大回撤 (%)：3.080118\n  - 7天最大回撤 (%)：3.699805\n  - 历史分位：81.11\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:38.420276+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:36.006425+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.21 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 709.50 倍\n  - candle_age：PASS；最新K线年龄 158 秒\n  - cross_source：PASS；跨源中间价偏差 0.0068%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken XRP-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 7,
+      "pair": "LTC-USD",
+      "risk_score": 54.03,
+      "assessment": {
+        "assessment_id": "b489d59d-8baf-4716-8e27-a5fceb81983b",
+        "created_at": "2026-11-17T09:47:38.471127Z",
+        "request": {
+          "pair": "LTC-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.21 秒",
+              "observed": 0.213658,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 200.80 倍",
+              "observed": 200.80439395634335,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 160 秒",
+              "observed": 160.369945,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0090%",
+              "observed": 0.008989774131935921,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "medium",
+        "recommendation": "建议调整交易条件或补齐证据后再执行。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4267%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 44.495,
+              "best_executable_price": 44.5,
+              "target_base_quantity": 224.7443533,
+              "filled_base_quantity": 224.7443533,
+              "vwap": 44.50687367,
+              "spread_pct": 0.022474,
+              "spread_cost_pct": 0.011237,
+              "book_impact_pct": 0.015448,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.426685,
+              "coverage_ratio": 200.8044
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:40.156287Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "medium",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 83.3 分位，波动偏高。",
+            "metrics": {
+              "rv_1h_pct": 0.60781,
+              "rv_24h_pct": 3.335786,
+              "max_drawdown_24h_pct": 2.442274,
+              "max_drawdown_7d_pct": 4.408145,
+              "historical_percentile": 83.33,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:40.370071Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.21 秒",
+                  "observed": 0.213658,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 200.80 倍",
+                  "observed": 200.80439395634335,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 160 秒",
+                  "observed": 160.369945,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0090%",
+                  "observed": 0.008989774131935921,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:38.471127Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:40.156287+00:00",
+          "book_levels": {
+            "bids": 395,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 44.491,
+          "cross_source_time": "2026-11-17T09:47:36.807963+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：中风险。建议调整交易条件或补齐证据后再执行。**\n\n- 场所：kraken\n- 交易对：LTC-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4267%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:40.156287+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：44.495\n  - 最优可成交价：44.5\n  - 目标基础资产数量：224.7443533\n  - 可模拟成交基础资产数量：224.7443533\n  - 模拟成交均价 VWAP：44.50687367\n  - 买卖价差 (%)：0.022474\n  - 价差成本 (%)：0.011237\n  - 订单簿冲击 (%)：0.015448\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.426685\n  - 订单簿覆盖倍数：200.8044\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：中\n\n24小时实现波动率位于历史第 83.3 分位，波动偏高。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.60781\n  - 24小时实现波动率 (%)：3.335786\n  - 24小时最大回撤 (%)：2.442274\n  - 7天最大回撤 (%)：4.408145\n  - 历史分位：83.33\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:40.370071+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:38.471127+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.21 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 200.80 倍\n  - candle_age：PASS；最新K线年龄 160 秒\n  - cross_source：PASS；跨源中间价偏差 0.0090%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken LTC-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 8,
+      "pair": "SOL-USD",
+      "risk_score": 54.92,
+      "assessment": {
+        "assessment_id": "f748e4d2-a712-45e4-b8a8-cd69766aedb3",
+        "created_at": "2026-11-17T09:47:36.006415Z",
+        "request": {
+          "pair": "SOL-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.21 秒",
+              "observed": 0.209708,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 682.29 倍",
+              "observed": 682.2916497499278,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 159 秒",
+              "observed": 158.562989,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0000%",
+              "observed": 0.0,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "medium",
+        "recommendation": "建议调整交易条件或补齐证据后再执行。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4069%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 72.465,
+              "best_executable_price": 72.47,
+              "target_base_quantity": 137.99765404,
+              "filled_base_quantity": 137.99765404,
+              "vwap": 72.47,
+              "spread_pct": 0.0138,
+              "spread_cost_pct": 0.0069,
+              "book_impact_pct": 0.0,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.4069,
+              "coverage_ratio": 682.2916
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:38.353281Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "medium",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 87.8 分位，波动偏高。",
+            "metrics": {
+              "rv_1h_pct": 0.675041,
+              "rv_24h_pct": 4.136089,
+              "max_drawdown_24h_pct": 3.352187,
+              "max_drawdown_7d_pct": 4.171988,
+              "historical_percentile": 87.78,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:38.563068Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.21 秒",
+                  "observed": 0.209708,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 682.29 倍",
+                  "observed": 682.2916497499278,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 159 秒",
+                  "observed": 158.562989,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0000%",
+                  "observed": 0.0,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:36.006415Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:38.353281+00:00",
+          "book_levels": {
+            "bids": 1000,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 72.465,
+          "cross_source_time": "2026-11-17T09:47:35.227865+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：中风险。建议调整交易条件或补齐证据后再执行。**\n\n- 场所：kraken\n- 交易对：SOL-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4069%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:38.353281+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：72.465\n  - 最优可成交价：72.47\n  - 目标基础资产数量：137.99765404\n  - 可模拟成交基础资产数量：137.99765404\n  - 模拟成交均价 VWAP：72.47\n  - 买卖价差 (%)：0.0138\n  - 价差成本 (%)：0.0069\n  - 订单簿冲击 (%)：0.0\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.4069\n  - 订单簿覆盖倍数：682.2916\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：中\n\n24小时实现波动率位于历史第 87.8 分位，波动偏高。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.675041\n  - 24小时实现波动率 (%)：4.136089\n  - 24小时最大回撤 (%)：3.352187\n  - 7天最大回撤 (%)：4.171988\n  - 历史分位：87.78\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:38.563068+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:36.006415+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.21 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 682.29 倍\n  - candle_age：PASS；最新K线年龄 159 秒\n  - cross_source：PASS；跨源中间价偏差 0.0000%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken SOL-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 9,
+      "pair": "BTC-USD",
+      "risk_score": 55.53,
+      "assessment": {
+        "assessment_id": "673e0289-cc11-4334-b8cd-efa0fd860be9",
+        "created_at": "2026-11-17T09:47:36.006386Z",
+        "request": {
+          "pair": "BTC-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.26 秒",
+              "observed": 0.260043,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 2630.20 倍",
+              "observed": 2630.195571111018,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 158 秒",
+              "observed": 158.358286,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0009%",
+              "observed": 0.0009405546162901347,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "medium",
+        "recommendation": "建议调整交易条件或补齐证据后再执行。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4056%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 64323.75,
+              "best_executable_price": 64323.8,
+              "target_base_quantity": 0.15546357,
+              "filled_base_quantity": 0.15546357,
+              "vwap": 64327.35715931,
+              "spread_pct": 0.000155,
+              "spread_cost_pct": 7.8e-05,
+              "book_impact_pct": 0.00553,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.405608,
+              "coverage_ratio": 2630.1956
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:38.098243Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "medium",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 89.4 分位，波动偏高。",
+            "metrics": {
+              "rv_1h_pct": 0.387627,
+              "rv_24h_pct": 2.700699,
+              "max_drawdown_24h_pct": 2.028522,
+              "max_drawdown_7d_pct": 3.748906,
+              "historical_percentile": 89.44,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:38.358365Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.26 秒",
+                  "observed": 0.260043,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 2630.20 倍",
+                  "observed": 2630.195571111018,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 158 秒",
+                  "observed": 158.358286,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0009%",
+                  "observed": 0.0009405546162901347,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:36.006386Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:38.098243+00:00",
+          "book_levels": {
+            "bids": 1000,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 64324.354999999996,
+          "cross_source_time": "2026-11-17T09:47:36.619559+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：中风险。建议调整交易条件或补齐证据后再执行。**\n\n- 场所：kraken\n- 交易对：BTC-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4056%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:38.098243+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：64323.75\n  - 最优可成交价：64323.8\n  - 目标基础资产数量：0.15546357\n  - 可模拟成交基础资产数量：0.15546357\n  - 模拟成交均价 VWAP：64327.35715931\n  - 买卖价差 (%)：0.000155\n  - 价差成本 (%)：7.8e-05\n  - 订单簿冲击 (%)：0.00553\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.405608\n  - 订单簿覆盖倍数：2630.1956\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：中\n\n24小时实现波动率位于历史第 89.4 分位，波动偏高。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.387627\n  - 24小时实现波动率 (%)：2.700699\n  - 24小时最大回撤 (%)：2.028522\n  - 7天最大回撤 (%)：3.748906\n  - 历史分位：89.44\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:38.358365+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:36.006386+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.26 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 2630.20 倍\n  - candle_age：PASS；最新K线年龄 158 秒\n  - cross_source：PASS；跨源中间价偏差 0.0009%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken BTC-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    },
+    {
+      "rank": 10,
+      "pair": "ETH-USD",
+      "risk_score": 55.75,
+      "assessment": {
+        "assessment_id": "b41863a5-25b7-4196-9cd4-1084e797a205",
+        "created_at": "2026-11-17T09:47:36.006404Z",
+        "request": {
+          "pair": "ETH-USD",
+          "side": "buy",
+          "amount": 10000.0,
+          "amount_unit": "USD",
+          "venue": "kraken",
+          "order_type": "market",
+          "limit_price": null,
+          "max_total_cost_pct": 0.8,
+          "trading_fee_pct": 0.4,
+          "involves_onchain_transfer": false,
+          "expected_confirmation_minutes": null,
+          "risk_preference": "balanced"
+        },
+        "gate": {
+          "status": "PASS",
+          "confidence": 0.98,
+          "checks": [
+            {
+              "name": "order_book_age",
+              "status": "PASS",
+              "detail": "订单簿年龄 0.21 秒",
+              "observed": 0.207243,
+              "threshold": 2.0
+            },
+            {
+              "name": "order_book_coverage",
+              "status": "PASS",
+              "detail": "订单簿覆盖目标金额的 1536.55 倍",
+              "observed": 1536.5546628391894,
+              "threshold": 1.2
+            },
+            {
+              "name": "candle_age",
+              "status": "PASS",
+              "detail": "最新K线年龄 158 秒",
+              "observed": 158.469926,
+              "threshold": 600.0
+            },
+            {
+              "name": "cross_source",
+              "status": "PASS",
+              "detail": "跨源中间价偏差 0.0132%",
+              "observed": 0.013240758364448367,
+              "threshold": 0.5
+            },
+            {
+              "name": "historical_baseline",
+              "status": "PASS",
+              "detail": "本地历史基线包含 184 天",
+              "observed": 184.0,
+              "threshold": 30.0
+            }
+          ]
+        },
+        "overall_level": "high",
+        "recommendation": "暂不建议按当前条件直接执行。",
+        "findings": [
+          {
+            "category": "execution",
+            "level": "low",
+            "title": "成交成本风险",
+            "summary": "当前证据下预计综合成本 0.4056%，未超过用户上限。",
+            "metrics": {
+              "mid_price": 1812.585,
+              "best_executable_price": 1812.59,
+              "target_base_quantity": 5.51698265,
+              "filled_base_quantity": 5.51698265,
+              "vwap": 1812.68632934,
+              "spread_pct": 0.000552,
+              "spread_cost_pct": 0.000276,
+              "book_impact_pct": 0.005314,
+              "trading_fee_pct": 0.4,
+              "trading_fee_basis": "用户提供",
+              "total_cost_pct": 0.40559,
+              "coverage_ratio": 1536.5547
+            },
+            "threshold": "综合成本≤0.8000%，订单簿覆盖≥1.20倍",
+            "source": [
+              "kraken"
+            ],
+            "data_time": "2026-11-17T09:47:38.262683Z",
+            "recommendations": [
+              "优先使用限价单",
+              "金额过大时拆分订单",
+              "输入账户真实手续费档位以提高精度"
+            ],
+            "resolution_conditions": [
+              "预计综合成本降至 0.8000% 以下",
+              "订单簿覆盖达到 1.20 倍以上"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "volatility",
+            "level": "high",
+            "title": "市场波动风险",
+            "summary": "24小时实现波动率位于历史第 90.0 分位，属于高波动环境。",
+            "metrics": {
+              "rv_1h_pct": 0.63968,
+              "rv_24h_pct": 3.652744,
+              "max_drawdown_24h_pct": 2.714213,
+              "max_drawdown_7d_pct": 3.458384,
+              "historical_percentile": 90.0,
+              "history_days": 180
+            },
+            "threshold": "P90以上为高波动，P75-P90为偏高，低于P75为正常",
+            "source": [
+              "kraken",
+              "local historical baseline"
+            ],
+            "data_time": "2026-11-17T09:45:00Z",
+            "recommendations": [
+              "高波动时降低单笔金额",
+              "避免把当前波动评级解释为价格方向预测"
+            ],
+            "resolution_conditions": [
+              "历史分位低于P75",
+              "同口径历史基线不少于30天"
+            ],
+            "confidence": 0.98
+          },
+          {
+            "category": "settlement",
+            "level": "low",
+            "title": "链上结算风险",
+            "summary": "本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。",
+            "metrics": {
+              "applicable": false
+            },
+            "threshold": "仅在涉及链上转账时评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:38.469989Z",
+            "recommendations": [],
+            "resolution_conditions": [],
+            "confidence": 1.0
+          },
+          {
+            "category": "evidence",
+            "level": "low",
+            "title": "数据与证据可靠性",
+            "summary": "核心证据通过质量闸门。",
+            "metrics": {
+              "gate_status": "PASS",
+              "checks": [
+                {
+                  "name": "order_book_age",
+                  "status": "PASS",
+                  "detail": "订单簿年龄 0.21 秒",
+                  "observed": 0.207243,
+                  "threshold": 2.0
+                },
+                {
+                  "name": "order_book_coverage",
+                  "status": "PASS",
+                  "detail": "订单簿覆盖目标金额的 1536.55 倍",
+                  "observed": 1536.5546628391894,
+                  "threshold": 1.2
+                },
+                {
+                  "name": "candle_age",
+                  "status": "PASS",
+                  "detail": "最新K线年龄 158 秒",
+                  "observed": 158.469926,
+                  "threshold": 600.0
+                },
+                {
+                  "name": "cross_source",
+                  "status": "PASS",
+                  "detail": "跨源中间价偏差 0.0132%",
+                  "observed": 0.013240758364448367,
+                  "threshold": 0.5
+                },
+                {
+                  "name": "historical_baseline",
+                  "status": "PASS",
+                  "detail": "本地历史基线包含 184 天",
+                  "observed": 184.0,
+                  "threshold": 30.0
+                }
+              ]
+            },
+            "threshold": "核心数据PASS后方可输出完整评级",
+            "source": [],
+            "data_time": "2026-11-17T09:47:36.006404Z",
+            "recommendations": [
+              "优先恢复失败的数据源",
+              "不要将数据缺失解释为市场风险较低"
+            ],
+            "resolution_conditions": [
+              "所有核心质量检查恢复PASS"
+            ],
+            "confidence": 0.98
+          }
+        ],
+        "llm_narrative": null,
+        "evidence": {
+          "primary_market_source": "kraken",
+          "book_source_time": "2026-11-17T09:47:38.262683+00:00",
+          "book_levels": {
+            "bids": 1000,
+            "asks": 1000
+          },
+          "candle_count": 721,
+          "candle_interval_seconds": 300,
+          "cross_source": "coinbase",
+          "cross_source_mid": 1812.3449999999998,
+          "cross_source_time": "2026-11-17T09:47:35.580162+00:00",
+          "chain_source": null
+        },
+        "report_markdown": "# 数字资产交易风险报告\n\n**总体判断：高风险。暂不建议按当前条件直接执行。**\n\n- 场所：kraken\n- 交易对：ETH-USD\n- 方向：buy\n- 金额：10000 USD\n- 订单类型：market\n- 数据闸门：PASS\n\n## 1. 成交成本风险：低\n\n当前证据下预计综合成本 0.4056%，未超过用户上限。\n\n- 数据时间：2026-11-17T09:47:38.262683+00:00\n- 判断阈值：综合成本≤0.8000%，订单簿覆盖≥1.20倍\n- 置信度：98%\n- 数据来源：kraken\n- 核心指标：\n  - 中间价：1812.585\n  - 最优可成交价：1812.59\n  - 目标基础资产数量：5.51698265\n  - 可模拟成交基础资产数量：5.51698265\n  - 模拟成交均价 VWAP：1812.68632934\n  - 买卖价差 (%)：0.000552\n  - 价差成本 (%)：0.000276\n  - 订单簿冲击 (%)：0.005314\n  - 交易手续费 (%)：0.4\n  - 手续费依据：用户提供\n  - 预计综合成本 (%)：0.40559\n  - 订单簿覆盖倍数：1536.5547\n- 建议：优先使用限价单；金额过大时拆分订单；输入账户真实手续费档位以提高精度\n- 风险解除条件：预计综合成本降至 0.8000% 以下；订单簿覆盖达到 1.20 倍以上\n\n## 2. 市场波动风险：高\n\n24小时实现波动率位于历史第 90.0 分位，属于高波动环境。\n\n- 数据时间：2026-11-17T09:45:00+00:00\n- 判断阈值：P90以上为高波动，P75-P90为偏高，低于P75为正常\n- 置信度：98%\n- 数据来源：kraken, local historical baseline\n- 核心指标：\n  - 1小时实现波动率 (%)：0.63968\n  - 24小时实现波动率 (%)：3.652744\n  - 24小时最大回撤 (%)：2.714213\n  - 7天最大回撤 (%)：3.458384\n  - 历史分位：90.0\n  - 历史样本天数：180\n- 建议：高波动时降低单笔金额；避免把当前波动评级解释为价格方向预测\n- 风险解除条件：历史分位低于P75；同口径历史基线不少于30天\n\n## 3. 链上结算风险：低\n\n本次计划不涉及链上充值、提现或转账，链上手续费不计入交易成本。\n\n- 数据时间：2026-11-17T09:47:38.469989+00:00\n- 判断阈值：仅在涉及链上转账时评级\n- 置信度：100%\n- 核心指标：\n  - applicable：否\n\n## 4. 数据与证据可靠性：低\n\n核心证据通过质量闸门。\n\n- 数据时间：2026-11-17T09:47:36.006404+00:00\n- 判断阈值：核心数据PASS后方可输出完整评级\n- 置信度：98%\n- 核心指标：\n  - 证据闸门状态：PASS\n- 证据检查：\n  - order_book_age：PASS；订单簿年龄 0.21 秒\n  - order_book_coverage：PASS；订单簿覆盖目标金额的 1536.55 倍\n  - candle_age：PASS；最新K线年龄 158 秒\n  - cross_source：PASS；跨源中间价偏差 0.0132%\n  - historical_baseline：PASS；本地历史基线包含 184 天\n- 建议：优先恢复失败的数据源；不要将数据缺失解释为市场风险较低\n- 风险解除条件：所有核心质量检查恢复PASS\n\n## 结论边界\n\n本报告仅适用于报告生成时点的 kraken ETH-USD 和给定金额。\n不代表整个数字资产市场的流动性，不预测资产后续上涨或下跌，也不保证链上交易在固定分钟数内确认。",
+        "limitations": [
+          "报告不预测价格方向。",
+          "交易手续费未提供时使用保守公开档位估算。",
+          "链上确认时间是概率区间，不是承诺。",
+          "结论仅适用于指定交易场所、交易对、金额和数据时点。"
+        ]
+      }
+    }
+  ],
+  "llm_narrative": {
+    "provider": "ollama",
+    "model": "deepseek-r1:1.5b-local",
+    "used_llm": true,
+    "executive_summary": "本批次中ADA-USD相对风险最低（47.2/100），ETH-USD相对风险最高（55.8/100）。 ADA-USD和DOT-USD风险分布较高，建议在风险范围内进行操作。其他pair的风险中等，需注意执行条件。",
+    "fallback_reason": null
+  },
+  "report_markdown": "# 多交易对风险比较报告\n\n- 场所：kraken\n- 方向：buy\n- 每个交易对名义金额：10000 USD\n- 交易手续费输入：0.4%\n- 最大可接受综合成本：0.8%\n\n**相对风险最低：ADA-USD（47.2/100）**  \n**相对风险最高：ETH-USD（55.8/100）**\n\n风险分数用于同批次横向比较：成交成本相对用户上限、24小时波动历史分位和证据质量分别占45%/40%/15%；未知波动按80分保守处理。\n\n## Agent 总结\n\n- 生成方式：本地模型 deepseek-r1:1.5b-local\n- 本批次中ADA-USD相对风险最低（47.2/100），ETH-USD相对风险最高（55.8/100）。 ADA-USD和DOT-USD风险分布较高，建议在风险范围内进行操作。其他pair的风险中等，需注意执行条件。\n\n## 排名总览\n\n| 排名 | 交易对 | 风险分数 | 总体 | 综合成本 | 24h波动 | 历史分位 | 24h回撤 | 证据闸门 |\n|---:|---|---:|---|---:|---:|---:|---:|---|\n| 1 | ADA-USD | 47.2 | 低 | 0.437% | 3.934% | 65.000 | 2.851% | PASS |\n| 2 | DOT-USD | 49.3 | 低 | 0.470% | 4.033% | 66.670 | 2.893% | PASS |\n| 3 | DOGE-USD | 51.1 | 中 | 0.420% | 3.629% | 76.670 | 2.456% | PASS |\n| 4 | LINK-USD | 51.7 | 中 | 0.425% | 3.764% | 77.780 | 3.134% | PASS |\n| 5 | AVAX-USD | 52.1 | 中 | 0.452% | 4.130% | 75.560 | 3.113% | PASS |\n| 6 | XRP-USD | 52.2 | 中 | 0.405% | 3.694% | 81.110 | 3.080% | PASS |\n| 7 | LTC-USD | 54.0 | 中 | 0.427% | 3.336% | 83.330 | 2.442% | PASS |\n| 8 | SOL-USD | 54.9 | 中 | 0.407% | 4.136% | 87.780 | 3.352% | PASS |\n| 9 | BTC-USD | 55.5 | 中 | 0.406% | 2.701% | 89.440 | 2.029% | PASS |\n| 10 | ETH-USD | 55.8 | 高 | 0.406% | 3.653% | 90.000 | 2.714% | PASS |\n\n## 各交易对详细指标\n\n### 1. ADA-USD — 低风险\n\n- 风险分数：47.18/100\n- 中间价：0.1526325\n- 综合成本：0.437244%\n- 买卖价差：0.024241%\n- 订单簿冲击：0.025123%\n- 订单簿覆盖：241.0996倍\n- 1小时/24小时波动率：0.698871% / 3.933753%\n- 24小时/7天最大回撤：2.850809% / 3.902281%\n- 历史分位：65.0（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：当前证据范围内风险可接受，但结论仅适用于本次请求的场所和时点。\n\n### 2. DOT-USD — 低风险\n\n- 风险分数：49.33/100\n- 中间价：0.72765\n- 综合成本：0.470279%\n- 买卖价差：0.013743%\n- 订单簿冲击：0.063407%\n- 订单簿覆盖：92.7976倍\n- 1小时/24小时波动率：0.68995% / 4.032779%\n- 24小时/7天最大回撤：2.893285% / 3.044827%\n- 历史分位：66.67（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：当前证据范围内风险可接受，但结论仅适用于本次请求的场所和时点。\n\n### 3. DOGE-USD — 中风险\n\n- 风险分数：51.09/100\n- 中间价：0.0586024\n- 综合成本：0.420437%\n- 买卖价差：0.009215%\n- 订单簿冲击：0.01583%\n- 订单簿覆盖：292.1798倍\n- 1小时/24小时波动率：0.44682% / 3.628794%\n- 24小时/7天最大回撤：2.455688% / 3.733482%\n- 历史分位：76.67（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：建议调整交易条件或补齐证据后再执行。\n\n### 4. LINK-USD — 中风险\n\n- 风险分数：51.74/100\n- 中间价：9.13722\n- 综合成本：0.425026%\n- 买卖价差：0.042683%\n- 订单簿冲击：0.003685%\n- 订单簿覆盖：172.6375倍\n- 1小时/24小时波动率：0.549457% / 3.763859%\n- 24小时/7天最大回撤：3.134348% / 3.694572%\n- 历史分位：77.78（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：建议调整交易条件或补齐证据后再执行。\n\n### 5. AVAX-USD — 中风险\n\n- 风险分数：52.06/100\n- 中间价：7.1465\n- 综合成本：0.452018%\n- 买卖价差：0.069964%\n- 订单簿冲击：0.017036%\n- 订单簿覆盖：179.8822倍\n- 1小时/24小时波动率：0.549824% / 4.129999%\n- 24小时/7天最大回撤：3.112519% / 4.925624%\n- 历史分位：75.56（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：建议调整交易条件或补齐证据后再执行。\n\n### 6. XRP-USD — 中风险\n\n- 风险分数：52.18/100\n- 中间价：0.955985\n- 综合成本：0.405231%\n- 买卖价差：0.007322%\n- 订单簿冲击：0.00157%\n- 订单簿覆盖：709.4962倍\n- 1小时/24小时波动率：0.650304% / 3.694194%\n- 24小时/7天最大回撤：3.080118% / 3.699805%\n- 历史分位：81.11（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：建议调整交易条件或补齐证据后再执行。\n\n### 7. LTC-USD — 中风险\n\n- 风险分数：54.03/100\n- 中间价：44.495\n- 综合成本：0.426685%\n- 买卖价差：0.022474%\n- 订单簿冲击：0.015448%\n- 订单簿覆盖：200.8044倍\n- 1小时/24小时波动率：0.60781% / 3.335786%\n- 24小时/7天最大回撤：2.442274% / 4.408145%\n- 历史分位：83.33（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：建议调整交易条件或补齐证据后再执行。\n\n### 8. SOL-USD — 中风险\n\n- 风险分数：54.92/100\n- 中间价：72.465\n- 综合成本：0.4069%\n- 买卖价差：0.0138%\n- 订单簿冲击：0.0%\n- 订单簿覆盖：682.2916倍\n- 1小时/24小时波动率：0.675041% / 4.136089%\n- 24小时/7天最大回撤：3.352187% / 4.171988%\n- 历史分位：87.78（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：建议调整交易条件或补齐证据后再执行。\n\n### 9. BTC-USD — 中风险\n\n- 风险分数：55.53/100\n- 中间价：64323.75\n- 综合成本：0.405608%\n- 买卖价差：0.000155%\n- 订单簿冲击：0.00553%\n- 订单簿覆盖：2630.1956倍\n- 1小时/24小时波动率：0.387627% / 2.700699%\n- 24小时/7天最大回撤：2.028522% / 3.748906%\n- 历史分位：89.44（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：建议调整交易条件或补齐证据后再执行。\n\n### 10. ETH-USD — 高风险\n\n- 风险分数：55.75/100\n- 中间价：1812.585\n- 综合成本：0.40559%\n- 买卖价差：0.000552%\n- 订单簿冲击：0.005314%\n- 订单簿覆盖：1536.5547倍\n- 1小时/24小时波动率：0.63968% / 3.652744%\n- 24小时/7天最大回撤：2.714213% / 3.458384%\n- 历史分位：90.0（180天样本）\n- 证据：核心证据通过质量闸门。 置信度 98%\n- 结论：暂不建议按当前条件直接执行。\n\n## 结论边界\n\n排名只比较本次统一金额、方向、场所和时点下的相对风险，不构成投资建议，也不预测价格方向。\n非BTC资产的原生链结算数据尚未接入；本报告默认比较交易所内成交风险，不把BTC链数据套用于其他资产。",
+  "report_html": "<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>多交易对风险比较报告</title><style>\n:root{--bg:#f7f8fa;--panel:#fff;--text:#18202a;--muted:#647184;--line:#dfe4ea;--blue-light:#bfdbfe;--blue-deep:#1d4ed8;--green-light:#bbf7d0;--green-deep:#15803d;--orange-light:#fed7aa;--orange-deep:#c2410c;--green:#16a34a;--red:#dc2626;--orange:#f59e0b}\n@media(prefers-color-scheme:dark){:root{--bg:#101318;--panel:#181d24;--text:#edf2f7;--muted:#9aa7b7;--line:#303844;--blue-light:#93c5fd;--blue-deep:#1e40af;--green-light:#86efac;--green-deep:#166534;--orange-light:#fdba74;--orange-deep:#9a3412;--green:#4ade80;--red:#f87171;--orange:#fbbf24}}\n*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,sans-serif}main{max-width:1180px;margin:auto;padding:28px}h1,h2{margin:0 0 10px;font-weight:600}h2{font-size:18px;margin-top:28px}p{margin:4px 0;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}.card{background:var(--panel);padding:16px;border-radius:12px}.label{color:var(--muted)}.value{font-size:24px;font-weight:600}.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.panel{background:var(--panel);padding:16px;border-radius:12px}.chart-row{display:grid;grid-template-columns:76px 1fr 62px;gap:8px;align-items:center;margin:9px 0;font-variant-numeric:tabular-nums}.chart-row strong{text-align:right;font-weight:500}.track{height:10px;background:color-mix(in srgb,var(--muted) 18%,transparent);border-radius:99px;overflow:hidden}.bar{display:block;height:100%;border-radius:99px}.bar.blue{background:color-mix(in srgb,var(--blue-deep) var(--shade),var(--blue-light))}.bar.green{background:color-mix(in srgb,var(--green-deep) var(--shade),var(--green-light))}.bar.orange{background:color-mix(in srgb,var(--orange-deep) var(--shade),var(--orange-light))}.scale{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--muted);font-size:12px;margin:-4px 0 10px}.scale-key{width:72px;height:8px;border-radius:99px}.scale-key.blue{background:linear-gradient(90deg,var(--blue-light),var(--blue-deep))}.scale-key.green{background:linear-gradient(90deg,var(--green-light),var(--green-deep))}.scale-key.orange{background:linear-gradient(90deg,var(--orange-light),var(--orange-deep))}.table-wrap{overflow:auto;background:var(--panel);border-radius:12px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:nth-child(2),td:nth-child(2),th:first-child{text-align:left}thead th{color:var(--muted);font-weight:500}.matrix th,.matrix td{text-align:center}.matrix th:first-child{text-align:left}.level{display:inline-block;min-width:42px;padding:3px 8px;border-radius:999px}.low{color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}.medium{color:var(--orange);background:color-mix(in srgb,var(--orange) 13%,transparent)}.high{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}.unknown{color:var(--muted);background:color-mix(in srgb,var(--muted) 13%,transparent)}.note{padding:14px 0;color:var(--muted)}\n@media(max-width:850px){.charts,.cards{grid-template-columns:1fr}main{padding:16px}}\n</style></head><body><main>\n<h1>多交易对风险比较报告</h1><p>生成时间 2026-11-17T09:47:36.005783+00:00 · kraken · buy · 每个交易对 10000 USD · 手续费 0.4%</p>\n<div class=\"cards\"><div class=\"card\"><div class=\"label\">相对风险最低</div><div class=\"value\">ADA-USD</div><p>47.2/100</p></div><div class=\"card\"><div class=\"label\">相对风险最高</div><div class=\"value\">ETH-USD</div><p>55.8/100</p></div><div class=\"card\"><div class=\"label\">Agent总结</div><p>本批次中ADA-USD相对风险最低（47.2/100），ETH-USD相对风险最高（55.8/100）。 ADA-USD和DOT-USD风险分布较高，建议在风险范围内进行操作。其他pair的风险中等，需注意执行条件。</p></div></div>\n<div class=\"charts\"><section class=\"panel\"><h2>综合风险分数</h2><div class=\"scale\"><span>较低</span><span class=\"scale-key blue\"></span><span>较高</span></div><div class=\"chart-row\"><span>ADA-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:47.18%;--shade:20.00%\"></span></div><strong>47.2</strong></div><div class=\"chart-row\"><span>DOT-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:49.33%;--shade:40.07%\"></span></div><strong>49.3</strong></div><div class=\"chart-row\"><span>DOGE-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:51.09%;--shade:56.50%\"></span></div><strong>51.1</strong></div><div class=\"chart-row\"><span>LINK-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:51.74%;--shade:62.57%\"></span></div><strong>51.7</strong></div><div class=\"chart-row\"><span>AVAX-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:52.06%;--shade:65.55%\"></span></div><strong>52.1</strong></div><div class=\"chart-row\"><span>XRP-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:52.18%;--shade:66.67%\"></span></div><strong>52.2</strong></div><div class=\"chart-row\"><span>LTC-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:54.03%;--shade:83.94%\"></span></div><strong>54.0</strong></div><div class=\"chart-row\"><span>SOL-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:54.92%;--shade:92.25%\"></span></div><strong>54.9</strong></div><div class=\"chart-row\"><span>BTC-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:55.53%;--shade:97.95%\"></span></div><strong>55.5</strong></div><div class=\"chart-row\"><span>ETH-USD</span><div class=\"track\"><span class=\"bar blue\" style=\"width:55.75%;--shade:100.00%\"></span></div><strong>55.8</strong></div></section><section class=\"panel\"><h2>预计综合成本</h2><div class=\"scale\"><span>较低</span><span class=\"scale-key green\"></span><span>较高</span></div><div class=\"chart-row\"><span>ADA-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:92.98%;--shade:59.37%\"></span></div><strong>0.437%</strong></div><div class=\"chart-row\"><span>DOT-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:100.00%;--shade:100.00%\"></span></div><strong>0.470%</strong></div><div class=\"chart-row\"><span>DOGE-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:89.40%;--shade:38.70%\"></span></div><strong>0.420%</strong></div><div class=\"chart-row\"><span>LINK-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:90.38%;--shade:44.35%\"></span></div><strong>0.425%</strong></div><div class=\"chart-row\"><span>AVAX-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:96.12%;--shade:77.54%\"></span></div><strong>0.452%</strong></div><div class=\"chart-row\"><span>XRP-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:86.17%;--shade:20.00%\"></span></div><strong>0.405%</strong></div><div class=\"chart-row\"><span>LTC-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:90.73%;--shade:46.39%\"></span></div><strong>0.427%</strong></div><div class=\"chart-row\"><span>SOL-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:86.52%;--shade:22.05%\"></span></div><strong>0.407%</strong></div><div class=\"chart-row\"><span>BTC-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:86.25%;--shade:20.46%\"></span></div><strong>0.406%</strong></div><div class=\"chart-row\"><span>ETH-USD</span><div class=\"track\"><span class=\"bar green\" style=\"width:86.24%;--shade:20.44%\"></span></div><strong>0.406%</strong></div></section><section class=\"panel\"><h2>24h波动历史分位</h2><div class=\"scale\"><span>较低</span><span class=\"scale-key orange\"></span><span>较高</span></div><div class=\"chart-row\"><span>ADA-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:65.00%;--shade:20.00%\"></span></div><strong>65.000</strong></div><div class=\"chart-row\"><span>DOT-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:66.67%;--shade:25.34%\"></span></div><strong>66.670</strong></div><div class=\"chart-row\"><span>DOGE-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:76.67%;--shade:57.34%\"></span></div><strong>76.670</strong></div><div class=\"chart-row\"><span>LINK-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:77.78%;--shade:60.90%\"></span></div><strong>77.780</strong></div><div class=\"chart-row\"><span>AVAX-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:75.56%;--shade:53.79%\"></span></div><strong>75.560</strong></div><div class=\"chart-row\"><span>XRP-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:81.11%;--shade:71.55%\"></span></div><strong>81.110</strong></div><div class=\"chart-row\"><span>LTC-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:83.33%;--shade:78.66%\"></span></div><strong>83.330</strong></div><div class=\"chart-row\"><span>SOL-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:87.78%;--shade:92.90%\"></span></div><strong>87.780</strong></div><div class=\"chart-row\"><span>BTC-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:89.44%;--shade:98.21%\"></span></div><strong>89.440</strong></div><div class=\"chart-row\"><span>ETH-USD</span><div class=\"track\"><span class=\"bar orange\" style=\"width:90.00%;--shade:100.00%\"></span></div><strong>90.000</strong></div></section></div>\n<h2>四类风险矩阵</h2><div class=\"table-wrap\"><table class=\"matrix\"><thead><tr><th>交易对</th><th>成交</th><th>波动</th><th>结算</th><th>证据</th></tr></thead><tbody><tr><th>ADA-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>DOT-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>DOGE-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level medium\">中</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>LINK-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level medium\">中</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>AVAX-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level medium\">中</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>XRP-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level medium\">中</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>LTC-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level medium\">中</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>SOL-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level medium\">中</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>BTC-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level medium\">中</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr><tr><th>ETH-USD</th><td><span class=\"level low\">低</span></td><td><span class=\"level high\">高</span></td><td><span class=\"level low\">低</span></td><td><span class=\"level low\">低</span></td></tr></tbody></table></div>\n<h2>完整数值</h2><div class=\"table-wrap\"><table><thead><tr><th>排名</th><th>交易对</th><th>分数</th><th>总体</th><th>成本</th><th>冲击</th><th>24h波动</th><th>历史分位</th><th>24h回撤</th><th>闸门</th><th>置信度</th></tr></thead><tbody><tr><td>1</td><th>ADA-USD</th><td>47.2</td><td>低</td><td>0.437%</td><td>0.025%</td><td>3.934%</td><td>65.000</td><td>2.851%</td><td>PASS</td><td>98%</td></tr><tr><td>2</td><th>DOT-USD</th><td>49.3</td><td>低</td><td>0.470%</td><td>0.063%</td><td>4.033%</td><td>66.670</td><td>2.893%</td><td>PASS</td><td>98%</td></tr><tr><td>3</td><th>DOGE-USD</th><td>51.1</td><td>中</td><td>0.420%</td><td>0.016%</td><td>3.629%</td><td>76.670</td><td>2.456%</td><td>PASS</td><td>98%</td></tr><tr><td>4</td><th>LINK-USD</th><td>51.7</td><td>中</td><td>0.425%</td><td>0.004%</td><td>3.764%</td><td>77.780</td><td>3.134%</td><td>PASS</td><td>98%</td></tr><tr><td>5</td><th>AVAX-USD</th><td>52.1</td><td>中</td><td>0.452%</td><td>0.017%</td><td>4.130%</td><td>75.560</td><td>3.113%</td><td>PASS</td><td>98%</td></tr><tr><td>6</td><th>XRP-USD</th><td>52.2</td><td>中</td><td>0.405%</td><td>0.002%</td><td>3.694%</td><td>81.110</td><td>3.080%</td><td>PASS</td><td>98%</td></tr><tr><td>7</td><th>LTC-USD</th><td>54.0</td><td>中</td><td>0.427%</td><td>0.015%</td><td>3.336%</td><td>83.330</td><td>2.442%</td><td>PASS</td><td>98%</td></tr><tr><td>8</td><th>SOL-USD</th><td>54.9</td><td>中</td><td>0.407%</td><td>0.000%</td><td>4.136%</td><td>87.780</td><td>3.352%</td><td>PASS</td><td>98%</td></tr><tr><td>9</td><th>BTC-USD</th><td>55.5</td><td>中</td><td>0.406%</td><td>0.006%</td><td>2.701%</td><td>89.440</td><td>2.029%</td><td>PASS</td><td>98%</td></tr><tr><td>10</td><th>ETH-USD</th><td>55.8</td><td>高</td><td>0.406%</td><td>0.005%</td><td>3.653%</td><td>90.000</td><td>2.714%</td><td>PASS</td><td>98%</td></tr></tbody></table></div>\n<p class=\"note\">分数仅用于同一批次、同金额、同方向和同场所的横向比较。非BTC资产未使用BTC mempool替代其原生链结算数据；默认不涉及链上转账。</p>\n</main></body></html>",
+  "limitations": [
+    "风险分数只用于同批次横向比较，不是收益预测。",
+    "默认比较交易所内成交，不涉及链上转账。",
+    "非BTC资产未接入原生链结算数据时，不会使用BTC mempool代替。"
+  ]
+}

@@ -1,0 +1,14 @@
+.venv/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+data/*.db
+data/*.db-*
+data/kraken/
+.env
+.ollama-home/
+tools/ollama/
+models/ollama/
+models/deepseek-r1-1.5b/*.gguf
