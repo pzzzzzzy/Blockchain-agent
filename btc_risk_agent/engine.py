@@ -4,8 +4,9 @@ from typing import Dict, List, Optional, Tuple
 
 from .analytics import (
     ExecutionMetrics,
-    percentile_rank,
+    log_relative_anomaly,
     recent_block_interval_minutes,
+    relative_anomaly,
 )
 from .config import settings
 from .models import (
@@ -77,8 +78,15 @@ def volatility_finding(
     history: List[float],
     data_time: datetime,
     confidence: float,
+    volume_history: Optional[List[float]] = None,
 ) -> RiskFinding:
-    percentile = percentile_rank(metrics.get("rv_24h_pct"), history)
+    anomaly = relative_anomaly(
+        metrics.get("rv_24h_pct"), history, settings.min_history_days
+    )
+    volume_anomaly = log_relative_anomaly(
+        metrics.get("volume_24h"), volume_history or [], settings.min_history_days
+    )
+    percentile = anomaly["historical_percentile"]
     if percentile is None or len(history) < settings.min_history_days:
         level = RiskLevel.UNKNOWN
         summary = "实时波动指标已计算，但同口径历史样本不足，暂不输出低/中/高波动评级。"
@@ -93,7 +101,37 @@ def volatility_finding(
         summary = f"24小时实现波动率位于历史第 {percentile:.1f} 分位，处于正常范围。"
 
     payload = {key: round(value, 6) if value is not None else None for key, value in metrics.items()}
-    payload.update({"historical_percentile": round(percentile, 2) if percentile is not None else None, "history_days": len(history)})
+    payload.update(
+        {
+            "historical_percentile": round(float(percentile), 2) if percentile is not None else None,
+            "history_days": len(history),
+            "historical_mean": round(float(anomaly["historical_mean"]), 6)
+            if anomaly["historical_mean"] is not None
+            else None,
+            "historical_std": round(float(anomaly["historical_std"]), 6)
+            if anomaly["historical_std"] is not None
+            else None,
+            "z_score": round(float(anomaly["z_score"]), 4)
+            if anomaly["z_score"] is not None
+            else None,
+            "anomaly_level": anomaly["anomaly_level"],
+            "anomaly_sample_size": anomaly["anomaly_sample_size"],
+            "volume_historical_mean": round(float(volume_anomaly["historical_mean"]), 6)
+            if volume_anomaly["historical_mean"] is not None
+            else None,
+            "volume_historical_std": round(float(volume_anomaly["historical_std"]), 6)
+            if volume_anomaly["historical_std"] is not None
+            else None,
+            "volume_historical_percentile": round(float(volume_anomaly["historical_percentile"]), 2)
+            if volume_anomaly["historical_percentile"] is not None
+            else None,
+            "volume_z_score": round(float(volume_anomaly["z_score"]), 4)
+            if volume_anomaly["z_score"] is not None
+            else None,
+            "volume_anomaly_level": volume_anomaly["anomaly_level"],
+            "volume_anomaly_sample_size": volume_anomaly["anomaly_sample_size"],
+        }
+    )
     return RiskFinding(
         category="volatility",
         level=level,

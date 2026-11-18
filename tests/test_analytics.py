@@ -2,8 +2,16 @@ from datetime import datetime, timezone
 
 import pytest
 
-from btc_risk_agent.analytics import max_drawdown, percentile_rank, realized_volatility, simulate_execution
-from btc_risk_agent.models import AssessmentRequest, BookLevel, Candle, OrderBookSnapshot
+from btc_risk_agent.analytics import (
+    log_relative_anomaly,
+    max_drawdown,
+    percentile_rank,
+    realized_volatility,
+    relative_anomaly,
+    simulate_execution,
+    volatility_metrics,
+)
+from btc_risk_agent.models import AssessmentRequest, BookLevel, Candle, CandleSeries, OrderBookSnapshot
 
 
 def book(bids=None, asks=None):
@@ -63,3 +71,49 @@ def test_volatility_drawdown_and_percentile():
     assert realized_volatility(candles) > 0
     assert max_drawdown(candles) == pytest.approx(20)
     assert percentile_rank(3, [1, 2, 3, 4]) == 75
+
+
+def test_relative_anomaly_reports_z_score_percentile_and_level():
+    result = relative_anomaly(5, [1, 2, 3], min_samples=3)
+
+    assert result["historical_mean"] == pytest.approx(2)
+    assert result["historical_std"] == pytest.approx(1)
+    assert result["historical_percentile"] == pytest.approx(100)
+    assert result["z_score"] == pytest.approx(3)
+    assert result["anomaly_level"] == "extreme"
+
+
+def test_relative_anomaly_handles_insufficient_and_flat_history():
+    insufficient = relative_anomaly(5, [1, 2], min_samples=3)
+    assert insufficient["anomaly_level"] == "unknown"
+    assert insufficient["z_score"] is None
+
+    flat = relative_anomaly(2, [1, 1, 1], min_samples=3)
+    assert flat["historical_std"] == 0
+    assert flat["z_score"] is None
+    assert flat["anomaly_level"] == "extreme"
+
+
+def test_log_relative_anomaly_compresses_large_volume_gaps():
+    history = [100, 120, 140, 160]
+    raw = relative_anomaly(100_000, history, min_samples=4)
+    logged = log_relative_anomaly(100_000, history, min_samples=4)
+
+    assert logged["z_score"] is not None
+    assert raw["z_score"] is not None
+    assert abs(logged["z_score"]) < abs(raw["z_score"])
+
+
+def test_volatility_metrics_includes_24h_volume():
+    base = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    series = CandleSeries(
+        source="kraken",
+        pair="BTC-USD",
+        interval_seconds=300,
+        candles=[
+            Candle(timestamp=base, open=100, high=101, low=99, close=100, volume=2),
+            Candle(timestamp=base.replace(minute=5), open=100, high=102, low=99, close=101, volume=3),
+        ],
+        fetched_at=base,
+    )
+    assert volatility_metrics(series)["volume_24h"] == 5

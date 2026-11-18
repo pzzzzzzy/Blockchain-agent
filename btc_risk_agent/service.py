@@ -86,6 +86,13 @@ class RiskAssessmentService:
             180,
             before_day=created_at.date(),
         )
+        volume_history_values = self.history.values(
+            request.venue.value,
+            request.pair,
+            "volume_24h",
+            180,
+            before_day=created_at.date(),
+        )
         history_days = self.history.sample_days(request.venue.value, request.pair)
 
         # Refresh executable liquidity last so report assembly and slower chain calls
@@ -117,6 +124,7 @@ class RiskAssessmentService:
                 history_values,
                 candles.candles[-1].timestamp,
                 gate.confidence,
+                volume_history_values,
             ),
             settlement_finding(request, chain, gate.confidence),
             evidence_finding(gate, created_at),
@@ -170,6 +178,16 @@ class RiskAssessmentService:
                 created_at.date(),
                 "rv_24h_pct",
                 rv_24h,
+                candles.source,
+            )
+        volume_24h = current_volatility.get("volume_24h")
+        if volume_24h is not None:
+            self.history.upsert(
+                request.venue.value,
+                request.pair,
+                created_at.date(),
+                "volume_24h",
+                volume_24h,
                 candles.source,
             )
         return response

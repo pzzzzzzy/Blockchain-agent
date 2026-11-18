@@ -197,6 +197,12 @@ percentile = count(history_value ≤ current_RV_24h) / N × 100
 
 主要指标包括Mempool交易数、总vBytes、建议费率、预计区块和近期出块间隔。
 
+### 波动率相对异常
+
+波动风险仍以24小时实现波动率的历史分位数判定：P90以上为高风险、P75-P90为中风险。报告同时提供历史均值、历史标准差、z-score和异常等级，用于解释当前波动率相对自身历史基线的偏离程度。成交量采用 `log(1 + volume_24h)` 后计算 z-score，避免少数超高成交量日把原始成交量的统计结果放大；这些诊断字段不会改变现有风险等级。
+
+批量报告默认通过 Kraken REST 获取订单簿快照，以避免为每个交易对临时建立 WebSocket 连接造成的关闭噪声。如需持续流式订单簿，可设置 `USE_KRAKEN_WEBSOCKET=true`。
+
 ```text
 estimated_backlog_blocks = mempool_vbytes / 1,000,000
 ```

@@ -138,6 +138,12 @@ class MarketDataClient:
 
     async def _kraken_book(self, pair: str) -> OrderBookSnapshot:
         """Use Kraken's public L2 WebSocket, with REST as a free resilience fallback."""
+        # A one-off assessment needs a point-in-time snapshot, not a streaming
+        # feed. REST avoids opening and closing one WebSocket per asset in a
+        # batch, which can create noisy shutdown callbacks on some networks.
+        # The stream remains available for an explicitly enabled live mode.
+        if not settings.use_kraken_websocket:
+            return await self._kraken_book_rest(pair)
         try:
             return await self._kraken_book_ws(pair)
         except DataSourceError:

@@ -105,8 +105,8 @@ def render_batch_markdown(
     lines.extend([
         "## 排名总览",
         "",
-        "| 排名 | 交易对 | 风险分数 | 总体 | 综合成本 | 24h波动 | 历史分位 | 24h回撤 | 证据闸门 |",
-        "|---:|---|---:|---|---:|---:|---:|---:|---|",
+        "| 排名 | 交易对 | 风险分数 | 总体 | 综合成本 | 24h波动 | 历史分位 | 波动z-score | 成交量log z-score | 24h回撤 | 证据闸门 |",
+        "|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---|",
     ])
     for item in comparisons:
         findings = findings_by_category(item.assessment)
@@ -116,19 +116,33 @@ def render_batch_markdown(
             f"{_fmt(_metric(item, 'execution', 'total_cost_pct'), '%')} | "
             f"{_fmt(_metric(item, 'volatility', 'rv_24h_pct'), '%')} | "
             f"{_fmt(_metric(item, 'volatility', 'historical_percentile'), '')} | "
+            f"{_fmt(_metric(item, 'volatility', 'z_score'), '')} | "
+            f"{_fmt(_metric(item, 'volatility', 'volume_z_score'), '')} | "
             f"{_fmt(_metric(item, 'volatility', 'max_drawdown_24h_pct'), '%')} | "
             f"{item.assessment.gate.status.value} |"
         )
     lines.extend(["", "## 各交易对详细指标", ""])
     for item in comparisons:
         findings = findings_by_category(item.assessment)
-        execution = findings["execution"]
-        volatility = findings["volatility"]
-        evidence = findings["evidence"]
+        execution = findings.get("execution")
+        volatility = findings.get("volatility")
+        evidence = findings.get("evidence")
+        if not execution or not volatility:
+            detail = evidence.summary if evidence else "核心市场数据不可用。"
+            lines.extend([
+                f"### {item.rank}. {item.pair} — 数据不可用",
+                "",
+                f"- 风险分数：{item.risk_score:.2f}/100（保守处理）",
+                f"- 原因：{detail}",
+                f"- 结论：{item.assessment.recommendation}",
+                "",
+            ])
+            continue
         lines.extend([
             f"### {item.rank}. {item.pair} — {_LEVEL_ZH[item.assessment.overall_level]}风险",
             "",
             f"- 风险分数：{item.risk_score:.2f}/100",
+            f"- 波动评级（P75/P90规则）：{_LEVEL_ZH[volatility.level]}",
             f"- 中间价：{execution.metrics.get('mid_price')}",
             f"- 综合成本：{execution.metrics.get('total_cost_pct')}%",
             f"- 买卖价差：{execution.metrics.get('spread_pct')}%",
@@ -137,6 +151,8 @@ def render_batch_markdown(
             f"- 1小时/24小时波动率：{volatility.metrics.get('rv_1h_pct')}% / {volatility.metrics.get('rv_24h_pct')}%",
             f"- 24小时/7天最大回撤：{volatility.metrics.get('max_drawdown_24h_pct')}% / {volatility.metrics.get('max_drawdown_7d_pct')}%",
             f"- 历史分位：{volatility.metrics.get('historical_percentile')}（{volatility.metrics.get('history_days')}天样本）",
+            f"- 相对异常：z-score {volatility.metrics.get('z_score')}；等级 {volatility.metrics.get('anomaly_level')}（历史均值 {volatility.metrics.get('historical_mean')}%，标准差 {volatility.metrics.get('historical_std')}%）",
+            f"- 成交量异常（log尺度）：z-score {volatility.metrics.get('volume_z_score')}；等级 {volatility.metrics.get('volume_anomaly_level')}（对数历史均值 {volatility.metrics.get('volume_historical_mean')}）",
             f"- 证据：{evidence.summary} 置信度 {evidence.confidence:.0%}",
             f"- 结论：{item.assessment.recommendation}",
             "",
@@ -189,6 +205,8 @@ def render_batch_html(
         rv24 = _metric(item, "volatility", "rv_24h_pct")
         drawdown = _metric(item, "volatility", "max_drawdown_24h_pct")
         impact = _metric(item, "execution", "book_impact_pct")
+        z_score = _metric(item, "volatility", "z_score")
+        volume_z_score = _metric(item, "volatility", "volume_z_score")
         score_bars.append(
             f'<div class="chart-row"><span>{escape(item.pair)}</span>'
             f'{_bar(item.risk_score, 100, min(risk_values), max(risk_values), "blue")}'
@@ -206,14 +224,15 @@ def render_batch_html(
         )
         cells = []
         for category in ("execution", "volatility", "settlement", "evidence"):
-            level = findings[category].level
+            finding = findings.get(category)
+            level = finding.level if finding else RiskLevel.UNKNOWN
             cells.append(f'<td><span class="level {level.value}">{_LEVEL_ZH[level]}</span></td>')
         matrix_rows.append(f'<tr><th>{escape(item.pair)}</th>{"".join(cells)}</tr>')
         rows.append(
             f'<tr><td>{item.rank}</td><th>{escape(item.pair)}</th><td>{item.risk_score:.1f}</td>'
             f'<td>{_LEVEL_ZH[item.assessment.overall_level]}</td><td>{_fmt(cost, "%")}</td>'
             f'<td>{_fmt(impact, "%")}</td><td>{_fmt(rv24, "%")}</td><td>{_fmt(percentile, "")}</td>'
-            f'<td>{_fmt(drawdown, "%")}</td><td>{item.assessment.gate.status.value}</td>'
+            f'<td>{_fmt(drawdown, "%")}</td><td>{_fmt(z_score, "")}</td><td>{_fmt(volume_z_score, "")}</td><td>{item.assessment.gate.status.value}</td>'
             f'<td>{item.assessment.gate.confidence:.0%}</td></tr>'
         )
     summary = narrative.executive_summary if narrative else (
@@ -231,6 +250,6 @@ def render_batch_html(
 <div class="cards"><div class="card"><div class="label">相对风险最低</div><div class="value">{escape(lowest.pair)}</div><p>{lowest.risk_score:.1f}/100</p></div><div class="card"><div class="label">相对风险最高</div><div class="value">{escape(highest.pair)}</div><p>{highest.risk_score:.1f}/100</p></div><div class="card"><div class="label">Agent总结</div><p>{escape(summary)}</p></div></div>
 <div class="charts"><section class="panel"><h2>综合风险分数</h2><div class="scale"><span>较低</span><span class="scale-key blue"></span><span>较高</span></div>{''.join(score_bars)}</section><section class="panel"><h2>预计综合成本</h2><div class="scale"><span>较低</span><span class="scale-key green"></span><span>较高</span></div>{''.join(cost_bars)}</section><section class="panel"><h2>24h波动历史分位</h2><div class="scale"><span>较低</span><span class="scale-key orange"></span><span>较高</span></div>{''.join(vol_bars)}</section></div>
 <h2>四类风险矩阵</h2><div class="table-wrap"><table class="matrix"><thead><tr><th>交易对</th><th>成交</th><th>波动</th><th>结算</th><th>证据</th></tr></thead><tbody>{''.join(matrix_rows)}</tbody></table></div>
-<h2>完整数值</h2><div class="table-wrap"><table><thead><tr><th>排名</th><th>交易对</th><th>分数</th><th>总体</th><th>成本</th><th>冲击</th><th>24h波动</th><th>历史分位</th><th>24h回撤</th><th>闸门</th><th>置信度</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<h2>完整数值</h2><div class="table-wrap"><table><thead><tr><th>排名</th><th>交易对</th><th>分数</th><th>总体</th><th>成本</th><th>冲击</th><th>24h波动</th><th>历史分位</th><th>24h回撤</th><th>波动 z-score</th><th>成交量 log z-score</th><th>闸门</th><th>置信度</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 <p class="note">分数仅用于同一批次、同金额、同方向和同场所的横向比较。非BTC资产未使用BTC mempool替代其原生链结算数据；默认不涉及链上转账。</p>
 </main></body></html>"""
