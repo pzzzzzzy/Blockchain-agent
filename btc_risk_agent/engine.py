@@ -78,13 +78,16 @@ def volatility_finding(
     confidence: float,
 ) -> RiskFinding:
     metrics = volatility.metrics
-    percentile = percentile_rank(metrics["rv_24h_pct"], history)
-    if metrics["rv_24h_pct"] is None:
+    history_days = len(history)
+    min_history_days = settings.min_history_days
+    history_sufficient = history_days >= min_history_days
+    percentile = percentile_rank(metrics["rv_24h_pct"], history) if history_sufficient else None
+    if percentile is None:
         level = RiskLevel.UNKNOWN
-        summary = ""
-    elif percentile is None or len(history) < settings.min_history_days:
-        level = RiskLevel.UNKNOWN
-        summary = "实时波动指标已计算，但同口径历史样本不足，暂不输出低/中/高波动评级。"
+        summary = (
+            f"历史样本不足，当前有 {history_days} 天有效历史样本，至少需要 {min_history_days} 天。"
+            if not history_sufficient else ""
+        )
     elif percentile >= settings.volatility_high_percentile:
         level = RiskLevel.HIGH
         summary = f"24小时实现波动率位于历史第 {percentile:.1f} 分位，属于高波动环境。"
@@ -101,7 +104,10 @@ def volatility_finding(
         if window.reason is not None
     )
     payload = {key: round(value, 6) if value is not None else None for key, value in metrics.items()}
-    payload.update({"historical_percentile": round(percentile, 2) if percentile is not None else None, "history_days": len(history)})
+    payload.update({
+        "historical_percentile": round(percentile, 2) if percentile is not None else None,
+        "history_days": history_days,
+    })
     return RiskFinding(
         category="volatility",
         level=level,
@@ -112,7 +118,7 @@ def volatility_finding(
         source=[request.venue.value, "local historical baseline"],
         data_time=volatility.latest_close_time,
         recommendations=["高波动时降低单笔金额", "避免把当前波动评级解释为价格方向预测"],
-        resolution_conditions=["历史分位低于P75", f"同口径历史基线不少于{settings.min_history_days}天"],
+        resolution_conditions=["历史分位低于P75", f"同口径历史基线不少于{min_history_days}天"],
         confidence=confidence if percentile is not None else min(confidence, 0.45),
     )
 

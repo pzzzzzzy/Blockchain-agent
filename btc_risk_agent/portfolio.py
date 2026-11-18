@@ -192,6 +192,7 @@ def render_batch_html(
     matrix_rows = []
     for item in comparisons:
         findings = findings_by_category(item.assessment)
+        volatility = findings["volatility"]
         cost = _metric(item, "execution", "total_cost_pct")
         percentile = _metric(item, "volatility", "historical_percentile")
         rv24 = _metric(item, "volatility", "rv_24h_pct")
@@ -215,9 +216,9 @@ def render_batch_html(
             f'<div class="chart-row"><span>{escape(item.pair)}</span>'
             f'{vol_bar}<strong>{_fmt(percentile, "", "不可用")}</strong></div>'
         )
-        if rv24 is None or _metric(item, "volatility", "rv_1h_pct") is None:
+        if percentile is None or volatility.metrics.get("rv_1h_pct") is None:
             volatility_notes.append(
-                f'<p>{escape(item.pair)}：{escape(findings["volatility"].summary)}</p>'
+                f'<p>{escape(item.pair)}：{escape(volatility.summary)}</p>'
             )
         cells = []
         for category in ("execution", "volatility", "settlement", "evidence"):
@@ -229,6 +230,7 @@ def render_batch_html(
             f'<td>{_LEVEL_ZH[item.assessment.overall_level]}</td><td>{_fmt(cost, "%")}</td>'
             f'<td>{_fmt(impact, "%")}</td><td>{_fmt(rv24, "%", "不可用")}</td>'
             f'<td>{_fmt(percentile, "", "不可用")}</td>'
+            f'<td>{volatility.metrics["history_days"]}</td>'
             f'<td>{_fmt(drawdown, "%", "不可用")}</td><td>{item.assessment.gate.status.value}</td>'
             f'<td>{item.assessment.gate.confidence:.0%}</td></tr>'
         )
@@ -247,6 +249,6 @@ def render_batch_html(
 <div class="cards"><div class="card"><div class="label">相对风险最低</div><div class="value">{escape(lowest.pair)}</div><p>{lowest.risk_score:.1f}/100</p></div><div class="card"><div class="label">相对风险最高</div><div class="value">{escape(highest.pair)}</div><p>{highest.risk_score:.1f}/100</p></div><div class="card"><div class="label">Agent总结</div><p>{escape(summary)}</p></div></div>
 <div class="charts"><section class="panel"><h2>综合风险分数</h2><div class="scale"><span>较低</span><span class="scale-key blue"></span><span>较高</span></div>{''.join(score_bars)}</section><section class="panel"><h2>预计综合成本</h2><div class="scale"><span>较低</span><span class="scale-key green"></span><span>较高</span></div>{''.join(cost_bars)}</section><section class="panel"><h2>24h波动历史分位</h2><div class="scale"><span>较低</span><span class="scale-key orange"></span><span>较高</span></div>{''.join(vol_bars)}{''.join(volatility_notes)}</section></div>
 <h2>四类风险矩阵</h2><div class="table-wrap"><table class="matrix"><thead><tr><th>交易对</th><th>成交</th><th>波动</th><th>结算</th><th>证据</th></tr></thead><tbody>{''.join(matrix_rows)}</tbody></table></div>
-<h2>完整数值</h2><div class="table-wrap"><table><thead><tr><th>排名</th><th>交易对</th><th>分数</th><th>总体</th><th>成本</th><th>冲击</th><th>24h波动</th><th>历史分位</th><th>24h回撤</th><th>闸门</th><th>置信度</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<h2>完整数值</h2><div class="table-wrap"><table><thead><tr><th>排名</th><th>交易对</th><th>分数</th><th>总体</th><th>成本</th><th>冲击</th><th>24h波动</th><th>历史分位</th><th>历史样本天数</th><th>24h回撤</th><th>闸门</th><th>置信度</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 <p class="note">分数仅用于同一批次、同金额、同方向和同场所的横向比较。非BTC资产未使用BTC mempool替代其原生链结算数据；默认不涉及链上转账。</p>
 </main></body></html>"""

@@ -89,7 +89,6 @@ class RiskAssessmentService:
             180,
             before_day=created_at.date(),
         )
-        history_days = self.history.sample_days(request.venue.value, request.pair)
 
         # Refresh executable liquidity last so report assembly and slower chain calls
         # cannot make an otherwise-valid two-second snapshot stale before the gate.
@@ -131,7 +130,7 @@ class RiskAssessmentService:
             volatility=current_volatility,
             execution=execution,
             reference_quote=reference_quote,
-            history_days=history_days,
+            history_days=len(history_values),
             chain=chain,
             chain_required=request.involves_onchain_transfer,
             chain_supported=chain_supported,

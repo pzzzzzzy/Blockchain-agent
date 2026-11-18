@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from btc_risk_agent.clients import DataSourceError
 from btc_risk_agent.config import settings
+from btc_risk_agent.history import HistoryStore
 from btc_risk_agent.main import app
 from btc_risk_agent.models import (
     BookLevel, Candle, CandleSeries, MarketQuote, OrderBookSnapshot, QuoteTimestampType,
@@ -127,6 +128,97 @@ def test_kline_evidence_in_single_and_batch_reports(monkeypatch, case):
         assert reason in report["report_markdown"]
         assert reason in batch_report["report_markdown"]
         assert reason in batch_report["report_html"]
+
+
+@pytest.mark.parametrize(
+    "history_days,include_other_metric",
+    [(0, False), (1, False), (29, False), (30, False), (29, True)],
+    ids=["0-days", "1-day", "29-days", "30-days", "29-of-30-records"],
+)
+def test_history_evidence_in_rating_batch_ranking_and_reports(
+    monkeypatch, tmp_path, history_days, include_other_metric
+):
+    now = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+    history = HistoryStore(str(tmp_path / "history.db"))
+    history.upsert_many(
+        ("coinbase", "ETH-USD", now.date() - timedelta(days=day), "rv_24h_pct", 1.0, "coinbase")
+        for day in range(1, history_days + 1)
+    )
+    if include_other_metric:
+        history.upsert(
+            "coinbase", "ETH-USD", now.date() - timedelta(days=30), "rv_1h_pct", 1.0, "coinbase"
+        )
+
+    history_settings = replace(settings, min_history_days=30)
+    monkeypatch.setattr("btc_risk_agent.engine.settings", history_settings)
+    monkeypatch.setattr("btc_risk_agent.quality.settings", history_settings)
+    monkeypatch.setattr("btc_risk_agent.service.HistoryStore", lambda: history)
+    monkeypatch.setattr("btc_risk_agent.service.utcnow", lambda: now)
+    candles = [
+        Candle(timestamp=now - timedelta(minutes=5 * i), open=100,
+               high=100, low=100, close=100, volume=1)
+        for i in range(289, 0, -1)
+    ]
+
+    async def fetch_bundle(venue, pair):
+        book = OrderBookSnapshot(
+            source=venue.value, pair=pair, source_time=now, fetched_at=now,
+            bids=[BookLevel(price=99.9, quantity=10)],
+            asks=[BookLevel(price=100.1, quantity=10)],
+        )
+        return book, CandleSeries(
+            source=venue.value, pair=pair, interval_seconds=300, candles=candles, fetched_at=now,
+        )
+
+    trade = {"side": "buy", "venue": "coinbase", "max_total_cost_pct": 0.1, "trading_fee_pct": 0.2}
+    with TestClient(app) as client:
+        service = app.state.service
+        monkeypatch.setattr(service.market, "fetch_market_bundle", fetch_bundle)
+        # A missing reference keeps the evidence subscore at 60 across the history threshold.
+        monkeypatch.setattr(service.market, "cross_source_quote", AsyncMock(return_value=None))
+        monkeypatch.setattr(service.narrator, "explain", AsyncMock(return_value=None))
+        monkeypatch.setattr(service.narrator, "explain_portfolio", AsyncMock(return_value=None))
+        single = client.post("/risk-assessments", json={**trade, "pair": "ETH-USD", "amount": 100})
+        # The single assessment has now stored today's observation, which the batch must exclude.
+        batch = client.post("/batch-risk-assessments", json={
+            **trade, "pairs": ["ETH-USD", "BTC-USD"], "amount_per_pair": 100,
+        })
+
+    assert single.status_code == batch.status_code == 200
+    report = batch.json()
+    pairs = {item["pair"]: item for item in report["comparisons"]}
+    target = pairs["ETH-USD"]
+    eligible = history_days == 30
+    expected_percentile = 0 if eligible else None
+    assert target["risk_score"] == (54 if eligible else 86)
+    assert pairs["BTC-USD"]["risk_score"] == 86
+    assert target["rank"] == (1 if eligible else 2)
+    assert report["lowest_risk_pair"] == ("ETH-USD" if eligible else "BTC-USD")
+
+    for assessment in (single.json(), target["assessment"]):
+        volatility = next(finding for finding in assessment["findings"] if finding["category"] == "volatility")
+        assert volatility["level"] == ("low" if eligible else "unknown")
+        assert volatility["metrics"]["rv_24h_pct"] == 0
+        assert volatility["metrics"]["history_days"] == history_days
+        assert volatility["metrics"]["historical_percentile"] == expected_percentile
+        check = next(check for check in assessment["gate"]["checks"] if check["name"] == "historical_baseline")
+        assert check["observed"] == history_days
+        assert check["threshold"] == 30
+        assert check["status"] == ("PASS" if eligible else "DEGRADED")
+        assert f"历史样本天数：{history_days}\n" in assessment["report_markdown"]
+        assert f"历史分位：{'0.0' if eligible else '不可用'}\n" in assessment["report_markdown"]
+
+    markdown = report["report_markdown"]
+    html = report["report_html"]
+    percentile_label = "0.000" if eligible else "不可用"
+    assert f"历史分位：{percentile_label}（{history_days}天样本）" in markdown
+    assert f"<td>{percentile_label}</td><td>{history_days}</td>" in html
+    assert ('class="bar orange"' in html) == eligible
+    if not eligible:
+        reason = f"历史样本不足，当前有 {history_days} 天有效历史样本，至少需要 30 天"
+        assert reason in single.json()["report_markdown"]
+        assert reason in markdown
+        assert f"ETH-USD：{reason}" in html
 
 
 @pytest.mark.parametrize(
