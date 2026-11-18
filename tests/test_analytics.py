@@ -1,9 +1,29 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from btc_risk_agent.analytics import max_drawdown, percentile_rank, realized_volatility, simulate_execution
-from btc_risk_agent.models import AssessmentRequest, BookLevel, Candle, OrderBookSnapshot
+from btc_risk_agent.analytics import max_drawdown, percentile_rank, realized_volatility, simulate_execution, volatility_metrics
+from btc_risk_agent.models import AssessmentRequest, BookLevel, Candle, CandleSeries, OrderBookSnapshot
+
+
+EVALUATED_AT = datetime(2026, 1, 2, 12, 2, tzinfo=timezone.utc)
+
+
+def flat_series(count):
+    last_open = EVALUATED_AT.replace(minute=0) - timedelta(minutes=5)
+    return CandleSeries(
+        source="coinbase",
+        pair="BTC-USD",
+        interval_seconds=300,
+        candles=[
+            Candle(
+                timestamp=last_open - timedelta(minutes=5 * i),
+                open=100, high=100, low=100, close=100, volume=1,
+            )
+            for i in reversed(range(count))
+        ],
+        fetched_at=EVALUATED_AT,
+    )
 
 
 def book(bids=None, asks=None):
@@ -63,3 +83,44 @@ def test_volatility_drawdown_and_percentile():
     assert realized_volatility(candles) > 0
     assert max_drawdown(candles) == pytest.approx(20)
     assert percentile_rank(3, [1, 2, 3, 4]) == 75
+
+
+def test_complete_flat_windows_return_measured_zero():
+    result = volatility_metrics(flat_series(289), EVALUATED_AT)
+    assert result.metrics["rv_1h_pct"] == 0
+    assert result.metrics["rv_24h_pct"] == 0
+    assert result.windows["1h"].actual_closes == 13
+    assert result.windows["24h"].actual_closes == 289
+    assert result.windows["24h"].actual_coverage_minutes == 1440
+    assert result.windows["24h"].reason is None
+
+
+def test_five_minute_span_cannot_support_either_window():
+    result = volatility_metrics(flat_series(2), EVALUATED_AT)
+    assert result.metrics["rv_1h_pct"] is None
+    assert result.metrics["rv_24h_pct"] is None
+    assert result.windows["24h"].actual_coverage_minutes == 5
+    assert result.windows["24h"].reason == "insufficient_coverage"
+
+
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_older_gap_or_duplicate_only_invalidates_the_long_window(duplicate):
+    series = flat_series(289)
+    if duplicate:
+        series.candles.insert(50, series.candles[50])
+    else:
+        del series.candles[50]
+    result = volatility_metrics(series, EVALUATED_AT)
+    assert result.metrics["rv_1h_pct"] == 0
+    assert result.metrics["rv_24h_pct"] is None
+    assert result.windows["24h"].actual_coverage_minutes == 1440
+    assert result.windows["24h"].reason == ("duplicate_timestamp" if duplicate else "gap")
+
+
+def test_complete_but_older_data_does_not_slide_the_window_back():
+    series = flat_series(290)
+    series.candles.pop()
+    result = volatility_metrics(series, EVALUATED_AT)
+    assert result.metrics["rv_1h_pct"] is None
+    assert result.metrics["rv_24h_pct"] is None
+    assert result.windows["24h"].reason == "missing_latest_close"

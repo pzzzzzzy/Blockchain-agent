@@ -215,6 +215,7 @@ class MarketDataClient:
             if data.get("error"):
                 raise ValueError(", ".join(data["error"]))
             rows = next(v for k, v in data["result"].items() if k != "last")
+            # Kraken always includes the current, uncommitted interval as its last row.
             candles = [
                 Candle(
                     timestamp=_timestamp(float(row[0])),
@@ -224,13 +225,13 @@ class MarketDataClient:
                     close=float(row[4]),
                     volume=float(row[6]),
                 )
-                for row in rows
+                for row in rows[:-1]
             ]
             candles.sort(key=lambda c: c.timestamp)
             return CandleSeries(
                 source=source,
                 pair=pair,
-                interval_seconds=settings.candle_seconds,
+                interval_seconds=300,
                 candles=candles,
                 fetched_at=utcnow(),
             )

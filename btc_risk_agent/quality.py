@@ -1,15 +1,14 @@
-from datetime import datetime, timezone
 from typing import Optional
 
-from .analytics import ExecutionMetrics
+from .analytics import ExecutionMetrics, VolatilityResult
 from .config import settings
 from .models import (
-    CandleSeries,
     ChainSnapshot,
     GateStatus,
     OrderBookSnapshot,
     QualityResult,
     SourceCheck,
+    utcnow,
 )
 
 
@@ -18,7 +17,7 @@ _ORDER = {GateStatus.PASS: 0, GateStatus.DEGRADED: 1, GateStatus.FAIL: 2}
 
 def assess_quality(
     book: OrderBookSnapshot,
-    candles: CandleSeries,
+    volatility: VolatilityResult,
     execution: ExecutionMetrics,
     cross_mid: Optional[float],
     history_days: int,
@@ -26,7 +25,7 @@ def assess_quality(
     chain_required: bool,
     chain_supported: bool = True,
 ) -> QualityResult:
-    now = datetime.now(timezone.utc)
+    now = utcnow()
     checks = []
 
     book_age = max(0.0, (now - book.source_time).total_seconds())
@@ -58,21 +57,14 @@ def assess_quality(
         threshold=settings.book_min_coverage_ratio,
     ))
 
-    if not candles.candles:
-        candle_age = float("inf")
-        status = GateStatus.FAIL
-    else:
-        candle_age = max(0.0, (now - candles.candles[-1].timestamp).total_seconds())
-        status = GateStatus.PASS if candle_age <= candles.interval_seconds else (
-            GateStatus.DEGRADED if candle_age <= 2 * candles.interval_seconds else GateStatus.FAIL
-        )
-    checks.append(SourceCheck(
-        name="candle_age",
-        status=status,
-        detail=f"最新K线年龄 {candle_age:.0f} 秒",
-        observed=candle_age,
-        threshold=2 * candles.interval_seconds,
-    ))
+    for name, window in volatility.windows.items():
+        checks.append(SourceCheck(
+            name=f"candle_window_{name}",
+            status=GateStatus.PASS if window.reason is None else GateStatus.DEGRADED,
+            detail=window.detail(name),
+            observed=window.actual_coverage_minutes,
+            threshold=(window.required_closes - 1) * 5,
+        ))
 
     if cross_mid is None:
         checks.append(SourceCheck(

@@ -75,12 +75,13 @@ def render_report(
         "",
     ]
     for index, finding in enumerate(findings, 1):
+        data_time = finding.data_time.isoformat() if finding.data_time is not None else "不可用"
         lines.extend([
             f"## {index}. {finding.title}：{_LEVEL[finding.level]}",
             "",
             finding.summary,
             "",
-            f"- 数据时间：{finding.data_time.isoformat()}",
+            f"- 数据时间：{data_time}",
             f"- 判断阈值：{finding.threshold}",
             f"- 置信度：{finding.confidence:.0%}",
         ])

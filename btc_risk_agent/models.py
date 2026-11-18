@@ -97,7 +97,7 @@ class OrderBookSnapshot(BaseModel):
 
 
 class Candle(BaseModel):
-    timestamp: datetime
+    timestamp: datetime  # Opening time of the candle interval.
     open: float
     high: float
     low: float
@@ -151,7 +151,7 @@ class RiskFinding(BaseModel):
     metrics: Dict[str, Any]
     threshold: str
     source: List[str]
-    data_time: datetime
+    data_time: Optional[datetime]
     recommendations: List[str]
     resolution_conditions: List[str]
     confidence: float = Field(ge=0, le=1)

@@ -1,5 +1,6 @@
 import asyncio
 import uuid
+from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Dict, Optional
 
@@ -78,7 +79,9 @@ class RiskAssessmentService:
             self.assessments[assessment_id] = response
             return response
 
-        current_volatility = volatility_metrics(candles)
+        # Pin the candle cutoff before fetching so a request crossing a close boundary
+        # cannot include a candle that was still open when the assessment started.
+        current_volatility = volatility_metrics(candles, created_at)
         history_values = self.history.values(
             request.venue.value,
             request.pair,
@@ -100,7 +103,7 @@ class RiskAssessmentService:
         execution = simulate_execution(request, book)
         gate = assess_quality(
             book=book,
-            candles=candles,
+            volatility=current_volatility,
             execution=execution,
             cross_mid=cross_mid,
             history_days=history_days,
@@ -115,7 +118,6 @@ class RiskAssessmentService:
                 request,
                 current_volatility,
                 history_values,
-                candles.candles[-1].timestamp,
                 gate.confidence,
             ),
             settlement_finding(request, chain, gate.confidence),
@@ -136,6 +138,10 @@ class RiskAssessmentService:
             "book_levels": {"bids": len(book.bids), "asks": len(book.asks)},
             "candle_count": len(candles.candles),
             "candle_interval_seconds": candles.interval_seconds,
+            "evaluated_at": created_at.isoformat(),
+            "window_coverage": {
+                name: asdict(window) for name, window in current_volatility.windows.items()
+            },
             "cross_source": cross_source,
             "cross_source_mid": cross_mid,
             "cross_source_time": cross_time.isoformat() if cross_time else None,
@@ -162,7 +168,7 @@ class RiskAssessmentService:
         )
         self.assessments[assessment_id] = response
 
-        rv_24h = current_volatility.get("rv_24h_pct")
+        rv_24h = current_volatility.metrics["rv_24h_pct"]
         if rv_24h is not None:
             self.history.upsert(
                 request.venue.value,
