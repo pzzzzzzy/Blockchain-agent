@@ -2,7 +2,7 @@ import asyncio
 import json
 import re
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Tuple
 
 import httpx
 from websockets.asyncio.client import connect
@@ -14,7 +14,9 @@ from .models import (
     Candle,
     CandleSeries,
     ChainSnapshot,
+    MarketQuote,
     OrderBookSnapshot,
+    QuoteTimestampType,
     Venue,
     utcnow,
 )
@@ -61,7 +63,7 @@ class MarketDataClient:
             return await self._coinbase_book(pair)
         return await self._kraken_book(pair)
 
-    async def cross_source_mid(self, primary: Venue, pair: str) -> Tuple[str, float, datetime]:
+    async def cross_source_quote(self, primary: Venue, pair: str) -> MarketQuote:
         fetchers = []
         if primary != Venue.KRAKEN:
             fetchers.append(lambda: self._kraken_book(pair))
@@ -73,7 +75,7 @@ class MarketDataClient:
         for fetch in fetchers:
             try:
                 book = await fetch()
-                return book.source, book.mid, book.source_time
+                return book.to_quote()
             except Exception as exc:  # try the next independent source
                 errors.append(str(exc))
         raise DataSourceError("cross_source", "; ".join(errors))
@@ -174,6 +176,7 @@ class MarketDataClient:
                         asks=[BookLevel(price=float(x["price"]), quantity=float(x["qty"])) for x in payload["asks"]],
                         source_time=fetched_at,
                         fetched_at=fetched_at,
+                        timestamp_type=QuoteTimestampType.LOCAL_RECEIPT,
                     )
             raise DataSourceError(source, "websocket snapshot not received")
         except (WebSocketException, asyncio.TimeoutError, KeyError, IndexError, TypeError, ValueError, OSError) as exc:
@@ -201,6 +204,7 @@ class MarketDataClient:
                 asks=asks,
                 source_time=fetched_at,
                 fetched_at=fetched_at,
+                timestamp_type=QuoteTimestampType.LOCAL_RECEIPT,
             )
         except (KeyError, StopIteration, IndexError, TypeError, ValueError) as exc:
             raise DataSourceError(source, f"invalid order book payload: {exc}") from exc

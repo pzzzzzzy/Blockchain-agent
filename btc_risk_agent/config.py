@@ -10,6 +10,8 @@ class Settings:
     candle_seconds: int = int(os.getenv("CANDLE_SECONDS", "300"))
     book_min_coverage_ratio: float = float(os.getenv("BOOK_MIN_COVERAGE_RATIO", "1.2"))
     cross_source_deviation_pct: float = float(os.getenv("CROSS_SOURCE_DEVIATION_PCT", "0.5"))
+    cross_quote_max_age_seconds: float = float(os.getenv("CROSS_QUOTE_MAX_AGE_SECONDS", "5"))
+    cross_quote_max_skew_seconds: float = float(os.getenv("CROSS_QUOTE_MAX_SKEW_SECONDS", "2"))
     volatility_high_percentile: float = float(os.getenv("VOLATILITY_HIGH_PERCENTILE", "90"))
     volatility_elevated_percentile: float = float(os.getenv("VOLATILITY_ELEVATED_PERCENTILE", "75"))
     min_history_days: int = int(os.getenv("MIN_HISTORY_DAYS", "30"))

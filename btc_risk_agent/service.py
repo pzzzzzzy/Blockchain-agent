@@ -1,7 +1,7 @@
 import asyncio
 import uuid
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Dict, Optional
 
 import httpx
@@ -31,7 +31,7 @@ from .models import (
     utcnow,
 )
 from .portfolio import comparison_score, render_batch_html, render_batch_markdown
-from .quality import assess_quality
+from .quality import assess_quality, cross_source_timing_checks
 from .report import render_report
 
 
@@ -57,12 +57,12 @@ class RiskAssessmentService:
         cross_task = None
         try:
             market_task = asyncio.create_task(self.market.fetch_market_bundle(request.venue, request.pair))
-            cross_task = asyncio.create_task(self.market.cross_source_mid(request.venue, request.pair))
+            cross_task = asyncio.create_task(self.market.cross_source_quote(request.venue, request.pair))
             book, candles = await market_task
             try:
-                cross_source, cross_mid, cross_time = await cross_task
-            except Exception:
-                cross_source, cross_mid, cross_time = None, None, None
+                reference_quote = await cross_task
+            except DataSourceError:
+                reference_quote = None
             if chain_task:
                 try:
                     chain = await chain_task
@@ -100,16 +100,42 @@ class RiskAssessmentService:
             except DataSourceError:
                 # Keep the previous snapshot; the quality gate will explicitly degrade it.
                 pass
+        quote_evaluated_at = utcnow()
+        if reference_quote is not None:
+            timing = cross_source_timing_checks(book.to_quote(), reference_quote, quote_evaluated_at)
+            if any(
+                check.status == GateStatus.DEGRADED
+                and check.name in {"cross_source_reference_age", "cross_source_time_skew"}
+                for check in timing
+            ):
+                refreshed_book, refreshed_reference = await asyncio.gather(
+                    self.market.fetch_order_book(request.venue, request.pair),
+                    self.market.cross_source_quote(request.venue, request.pair),
+                    return_exceptions=True,
+                )
+                # A failed request leaves the previous snapshot available for revalidation.
+                if not isinstance(refreshed_book, DataSourceError):
+                    if isinstance(refreshed_book, BaseException):
+                        raise refreshed_book
+                    book = refreshed_book
+                if not isinstance(refreshed_reference, DataSourceError):
+                    if isinstance(refreshed_reference, BaseException):
+                        raise refreshed_reference
+                    reference_quote = refreshed_reference
+                quote_evaluated_at = utcnow()
+
+        primary_quote = book.to_quote()
         execution = simulate_execution(request, book)
         gate = assess_quality(
             book=book,
             volatility=current_volatility,
             execution=execution,
-            cross_mid=cross_mid,
+            reference_quote=reference_quote,
             history_days=history_days,
             chain=chain,
             chain_required=request.involves_onchain_transfer,
             chain_supported=chain_supported,
+            evaluated_at=quote_evaluated_at,
         )
 
         findings = [
@@ -142,9 +168,12 @@ class RiskAssessmentService:
             "window_coverage": {
                 name: asdict(window) for name, window in current_volatility.windows.items()
             },
-            "cross_source": cross_source,
-            "cross_source_mid": cross_mid,
-            "cross_source_time": cross_time.isoformat() if cross_time else None,
+            "quote_evaluated_at": quote_evaluated_at.isoformat(),
+            "primary_quote": primary_quote.model_dump(mode="json"),
+            "reference_quote": reference_quote.model_dump(mode="json") if reference_quote else None,
+            "cross_source": reference_quote.source if reference_quote else None,
+            "cross_source_mid": reference_quote.price if reference_quote else None,
+            "cross_source_time": reference_quote.timestamp.isoformat() if reference_quote else None,
             "chain_source": chain.source if chain else None,
         }
         limitations = [
