@@ -31,7 +31,7 @@ from .models import (
     SourceCheck,
     utcnow,
 )
-from .portfolio import comparison_score, render_batch_html, render_batch_markdown
+from .portfolio import render_batch_html, render_batch_markdown, score_comparison
 from .quality import assess_quality, cross_source_timing_checks
 from .report import render_report
 
@@ -253,8 +253,8 @@ class RiskAssessmentService:
 
         assessments = await asyncio.gather(*(assess_pair(pair) for pair in request.pairs))
         ranked = sorted(
-            ((comparison_score(assessment), assessment) for assessment in assessments),
-            key=lambda item: (item[0], item[1].request.pair),
+            ((score_comparison(assessment), assessment) for assessment in assessments),
+            key=lambda item: (item[0][0], item[1].request.pair),
         )
         comparisons = [
             PairComparison(
@@ -262,8 +262,9 @@ class RiskAssessmentService:
                 pair=assessment.request.pair,
                 risk_score=score,
                 assessment=assessment,
+                score_breakdown=breakdown,
             )
-            for index, (score, assessment) in enumerate(ranked, 1)
+            for index, ((score, breakdown), assessment) in enumerate(ranked, 1)
         ]
         narrative = await self.narrator.explain_portfolio(comparisons)
         response = BatchAssessmentResponse(
