@@ -83,6 +83,19 @@ class BookLevel(BaseModel):
     quantity: float
 
 
+class QuoteTimestampType(str, Enum):
+    EXCHANGE = "exchange"
+    LOCAL_RECEIPT = "local_receipt"
+
+
+class MarketQuote(BaseModel):
+    price: float
+    source: str
+    timestamp: datetime
+    timestamp_type: QuoteTimestampType
+    received_at: Optional[datetime] = None
+
+
 class OrderBookSnapshot(BaseModel):
     source: str
     pair: str
@@ -90,14 +103,24 @@ class OrderBookSnapshot(BaseModel):
     asks: List[BookLevel]
     source_time: datetime
     fetched_at: datetime
+    timestamp_type: QuoteTimestampType = QuoteTimestampType.EXCHANGE
 
     @property
     def mid(self) -> float:
         return (self.bids[0].price + self.asks[0].price) / 2
 
+    def to_quote(self) -> MarketQuote:
+        return MarketQuote(
+            price=self.mid,
+            source=self.source,
+            timestamp=self.source_time,
+            timestamp_type=self.timestamp_type,
+            received_at=self.fetched_at,
+        )
+
 
 class Candle(BaseModel):
-    timestamp: datetime
+    timestamp: datetime  # Opening time of the candle interval.
     open: float
     high: float
     low: float
@@ -151,7 +174,7 @@ class RiskFinding(BaseModel):
     metrics: Dict[str, Any]
     threshold: str
     source: List[str]
-    data_time: datetime
+    data_time: Optional[datetime]
     recommendations: List[str]
     resolution_conditions: List[str]
     confidence: float = Field(ge=0, le=1)

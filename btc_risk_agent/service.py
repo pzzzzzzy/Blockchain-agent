@@ -1,6 +1,8 @@
 import asyncio
+import math
 import uuid
-from datetime import datetime, timezone
+from dataclasses import asdict
+from datetime import datetime
 from typing import Dict, Optional
 
 import httpx
@@ -30,7 +32,7 @@ from .models import (
     utcnow,
 )
 from .portfolio import comparison_score, render_batch_html, render_batch_markdown
-from .quality import assess_quality
+from .quality import assess_quality, cross_source_timing_checks
 from .report import render_report
 
 
@@ -56,12 +58,12 @@ class RiskAssessmentService:
         cross_task = None
         try:
             market_task = asyncio.create_task(self.market.fetch_market_bundle(request.venue, request.pair))
-            cross_task = asyncio.create_task(self.market.cross_source_mid(request.venue, request.pair))
+            cross_task = asyncio.create_task(self.market.cross_source_quote(request.venue, request.pair))
             book, candles = await market_task
             try:
-                cross_source, cross_mid, cross_time = await cross_task
-            except Exception:
-                cross_source, cross_mid, cross_time = None, None, None
+                reference_quote = await cross_task
+            except DataSourceError:
+                reference_quote = None
             if chain_task:
                 try:
                     chain = await chain_task
@@ -78,7 +80,9 @@ class RiskAssessmentService:
             self.assessments[assessment_id] = response
             return response
 
-        current_volatility = volatility_metrics(candles)
+        # Pin the candle cutoff before fetching so a request crossing a close boundary
+        # cannot include a candle that was still open when the assessment started.
+        current_volatility = volatility_metrics(candles, created_at)
         history_values = self.history.values(
             request.venue.value,
             request.pair,
@@ -86,7 +90,14 @@ class RiskAssessmentService:
             180,
             before_day=created_at.date(),
         )
-        history_days = self.history.sample_days(request.venue.value, request.pair)
+        history_values = [value for value in history_values if math.isfinite(value) and value >= 0]
+        volume_history_values = self.history.values(
+            request.venue.value,
+            request.pair,
+            "volume_24h",
+            180,
+            before_day=created_at.date(),
+        )
 
         # Refresh executable liquidity last so report assembly and slower chain calls
         # cannot make an otherwise-valid two-second snapshot stale before the gate.
@@ -97,16 +108,42 @@ class RiskAssessmentService:
             except DataSourceError:
                 # Keep the previous snapshot; the quality gate will explicitly degrade it.
                 pass
+        quote_evaluated_at = utcnow()
+        if reference_quote is not None:
+            timing = cross_source_timing_checks(book.to_quote(), reference_quote, quote_evaluated_at)
+            if any(
+                check.status == GateStatus.DEGRADED
+                and check.name in {"cross_source_reference_age", "cross_source_time_skew"}
+                for check in timing
+            ):
+                refreshed_book, refreshed_reference = await asyncio.gather(
+                    self.market.fetch_order_book(request.venue, request.pair),
+                    self.market.cross_source_quote(request.venue, request.pair),
+                    return_exceptions=True,
+                )
+                # A failed request leaves the previous snapshot available for revalidation.
+                if not isinstance(refreshed_book, DataSourceError):
+                    if isinstance(refreshed_book, BaseException):
+                        raise refreshed_book
+                    book = refreshed_book
+                if not isinstance(refreshed_reference, DataSourceError):
+                    if isinstance(refreshed_reference, BaseException):
+                        raise refreshed_reference
+                    reference_quote = refreshed_reference
+                quote_evaluated_at = utcnow()
+
+        primary_quote = book.to_quote()
         execution = simulate_execution(request, book)
         gate = assess_quality(
             book=book,
-            candles=candles,
+            volatility=current_volatility,
             execution=execution,
-            cross_mid=cross_mid,
-            history_days=history_days,
+            reference_quote=reference_quote,
+            history_days=len(history_values),
             chain=chain,
             chain_required=request.involves_onchain_transfer,
             chain_supported=chain_supported,
+            evaluated_at=quote_evaluated_at,
         )
 
         findings = [
@@ -115,8 +152,8 @@ class RiskAssessmentService:
                 request,
                 current_volatility,
                 history_values,
-                candles.candles[-1].timestamp,
                 gate.confidence,
+                volume_history_values,
             ),
             settlement_finding(request, chain, gate.confidence),
             evidence_finding(gate, created_at),
@@ -136,9 +173,16 @@ class RiskAssessmentService:
             "book_levels": {"bids": len(book.bids), "asks": len(book.asks)},
             "candle_count": len(candles.candles),
             "candle_interval_seconds": candles.interval_seconds,
-            "cross_source": cross_source,
-            "cross_source_mid": cross_mid,
-            "cross_source_time": cross_time.isoformat() if cross_time else None,
+            "evaluated_at": created_at.isoformat(),
+            "window_coverage": {
+                name: asdict(window) for name, window in current_volatility.windows.items()
+            },
+            "quote_evaluated_at": quote_evaluated_at.isoformat(),
+            "primary_quote": primary_quote.model_dump(mode="json"),
+            "reference_quote": reference_quote.model_dump(mode="json") if reference_quote else None,
+            "cross_source": reference_quote.source if reference_quote else None,
+            "cross_source_mid": reference_quote.price if reference_quote else None,
+            "cross_source_time": reference_quote.timestamp.isoformat() if reference_quote else None,
             "chain_source": chain.source if chain else None,
         }
         limitations = [
@@ -162,7 +206,7 @@ class RiskAssessmentService:
         )
         self.assessments[assessment_id] = response
 
-        rv_24h = current_volatility.get("rv_24h_pct")
+        rv_24h = current_volatility.metrics["rv_24h_pct"]
         if rv_24h is not None:
             self.history.upsert(
                 request.venue.value,
@@ -170,6 +214,16 @@ class RiskAssessmentService:
                 created_at.date(),
                 "rv_24h_pct",
                 rv_24h,
+                candles.source,
+            )
+        volume_24h = current_volatility.metrics["volume_24h"]
+        if volume_24h is not None:
+            self.history.upsert(
+                request.venue.value,
+                request.pair,
+                created_at.date(),
+                "volume_24h",
+                volume_24h,
                 candles.source,
             )
         return response

@@ -66,8 +66,8 @@ DOGE-USD  LTC-USD   LINK-USD  AVAX-USD  DOT-USD
 
 | 用途 | 数据源 | 接口或方式 | 回退策略 |
 |---|---|---|---|
-| Kraken订单簿 | Kraken WebSocket v2 | `wss://ws.kraken.com/v2`，1000档book快照 | Kraken REST Depth |
-| Kraken订单簿备用 | Kraken REST | `/0/public/Depth?pair=...&count=1000` | 无 |
+| Kraken订单簿（默认） | Kraken REST | `/0/public/Depth?pair=...&count=1000` | 无 |
+| Kraken订单簿（可选） | Kraken WebSocket v2 | `wss://ws.kraken.com/v2`，1000档book快照 | Kraken REST Depth |
 | Kraken K线 | Kraken REST | `/0/public/OHLC?pair=...&interval=5` | 无 |
 | Coinbase订单簿 | Coinbase Exchange REST | `/products/{pair}/book?level=2` | Kraken/Gemini校验 |
 | Coinbase K线 | Coinbase Exchange REST | `/products/{pair}/candles?granularity=300` | 无 |
@@ -78,7 +78,7 @@ DOGE-USD  LTC-USD   LINK-USD  AVAX-USD  DOT-USD
 | BTC近期区块 | mempool.space | `/api/v1/blocks` | Blockstream `/blocks` |
 | 历史波动基线 | Kraken免费OHLCVT季度ZIP | 5分钟OHLCVT | 本地持续积累 |
 
-每次评估时，市场、跨源和链上数据会并行获取。Kraken WebSocket失败时自动切换REST；mempool.space失败时切换Blockstream。如果订单簿快照接近2秒上限，程序会在计算成交成本前重新获取。
+每次评估时，市场、跨源和链上数据会并行获取。Kraken默认使用REST，设置 `USE_KRAKEN_WEBSOCKET=true` 后优先使用WebSocket，失败时自动切换REST；mempool.space失败时切换Blockstream。如果订单簿快照接近2秒上限，程序会在计算成交成本前重新获取。
 
 ## 4. 用户输入
 
@@ -190,6 +190,8 @@ percentile = count(history_value ≤ current_RV_24h) / N × 100
 | 样本少于30天 | 无法判断 |
 
 历史分位只说明当前波动相对于自身历史是否异常，不预测价格方向。
+
+波动率 z-score 使用和历史分位相同的有效波动样本。成交量 z-score 对 `log(1 + volume_24h)` 计算，当前成交量来自完整 24 小时内 288 根已收盘的 5 分钟 K 线。两项 z-score 用于解释历史异常，历史分位仍用于评级和综合评分。
 
 ### 5.3 BTC链上结算风险
 
@@ -380,6 +382,8 @@ python scripts/prepare_multi_asset_history.py --quarters 2026Q2 2026Q3
 ```
 
 脚本通过HTTP Range读取Kraken季度ZIP中的5分钟文件，并把每日24小时实现波动率写入`data/risk_history.db`。
+
+导入脚本同时建立波动率和成交量基线。只含波动率的旧数据库仍可使用，重新导入可补齐成交量历史。
 
 历史基线必须使用相同交易所、交易对和采样频率。不能用Kraken数据替代Coinbase历史分位。
 

@@ -1,16 +1,17 @@
 import math
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 from .analytics import (
     ExecutionMetrics,
-    percentile_rank,
+    VolatilityResult,
+    log_relative_anomaly,
     recent_block_interval_minutes,
+    relative_anomaly,
 )
 from .config import settings
 from .models import (
     AssessmentRequest,
-    CandleSeries,
     ChainSnapshot,
     GateStatus,
     QualityResult,
@@ -73,15 +74,28 @@ def execution_finding(
 
 def volatility_finding(
     request: AssessmentRequest,
-    metrics: Dict[str, Optional[float]],
+    volatility: VolatilityResult,
     history: List[float],
-    data_time: datetime,
     confidence: float,
+    volume_history: Optional[List[float]] = None,
 ) -> RiskFinding:
-    percentile = percentile_rank(metrics.get("rv_24h_pct"), history)
-    if percentile is None or len(history) < settings.min_history_days:
+    metrics = volatility.metrics
+    history_days = len(history)
+    min_history_days = settings.min_history_days
+    history_sufficient = history_days >= min_history_days
+    anomaly = relative_anomaly(
+        metrics["rv_24h_pct"], history, min_history_days
+    )
+    volume_anomaly = log_relative_anomaly(
+        metrics.get("volume_24h"), volume_history or [], min_history_days
+    )
+    percentile = anomaly["historical_percentile"]
+    if percentile is None:
         level = RiskLevel.UNKNOWN
-        summary = "实时波动指标已计算，但同口径历史样本不足，暂不输出低/中/高波动评级。"
+        summary = (
+            f"历史样本不足，当前有 {history_days} 天有效历史样本，至少需要 {min_history_days} 天。"
+            if not history_sufficient else ""
+        )
     elif percentile >= settings.volatility_high_percentile:
         level = RiskLevel.HIGH
         summary = f"24小时实现波动率位于历史第 {percentile:.1f} 分位，属于高波动环境。"
@@ -92,19 +106,54 @@ def volatility_finding(
         level = RiskLevel.LOW
         summary = f"24小时实现波动率位于历史第 {percentile:.1f} 分位，处于正常范围。"
 
+    summary_parts = [summary] if summary else []
+    summary_parts.extend(
+        f"{window.detail(name)}。" for name, window in volatility.windows.items()
+        if window.reason is not None
+    )
     payload = {key: round(value, 6) if value is not None else None for key, value in metrics.items()}
-    payload.update({"historical_percentile": round(percentile, 2) if percentile is not None else None, "history_days": len(history)})
+    payload.update(
+        {
+            "historical_percentile": round(float(percentile), 2) if percentile is not None else None,
+            "history_days": history_days,
+            "historical_mean": round(float(anomaly["historical_mean"]), 6)
+            if anomaly["historical_mean"] is not None
+            else None,
+            "historical_std": round(float(anomaly["historical_std"]), 6)
+            if anomaly["historical_std"] is not None
+            else None,
+            "z_score": round(float(anomaly["z_score"]), 4)
+            if anomaly["z_score"] is not None
+            else None,
+            "anomaly_level": anomaly["anomaly_level"],
+            "anomaly_sample_size": anomaly["anomaly_sample_size"],
+            "volume_historical_mean": round(float(volume_anomaly["historical_mean"]), 6)
+            if volume_anomaly["historical_mean"] is not None
+            else None,
+            "volume_historical_std": round(float(volume_anomaly["historical_std"]), 6)
+            if volume_anomaly["historical_std"] is not None
+            else None,
+            "volume_historical_percentile": round(float(volume_anomaly["historical_percentile"]), 2)
+            if volume_anomaly["historical_percentile"] is not None
+            else None,
+            "volume_z_score": round(float(volume_anomaly["z_score"]), 4)
+            if volume_anomaly["z_score"] is not None
+            else None,
+            "volume_anomaly_level": volume_anomaly["anomaly_level"],
+            "volume_anomaly_sample_size": volume_anomaly["anomaly_sample_size"],
+        }
+    )
     return RiskFinding(
         category="volatility",
         level=level,
         title="市场波动风险",
-        summary=summary,
+        summary="".join(summary_parts),
         metrics=payload,
         threshold="P90以上为高波动，P75-P90为偏高，低于P75为正常",
         source=[request.venue.value, "local historical baseline"],
-        data_time=data_time,
+        data_time=volatility.latest_close_time,
         recommendations=["高波动时降低单笔金额", "避免把当前波动评级解释为价格方向预测"],
-        resolution_conditions=["历史分位低于P75", f"同口径历史基线不少于{settings.min_history_days}天"],
+        resolution_conditions=["历史分位低于P75", f"同口径历史基线不少于{min_history_days}天"],
         confidence=confidence if percentile is not None else min(confidence, 0.45),
     )
 

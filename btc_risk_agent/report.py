@@ -26,10 +26,22 @@ _METRIC_LABELS = {
     "coverage_ratio": "订单簿覆盖倍数",
     "rv_1h_pct": "1小时实现波动率 (%)",
     "rv_24h_pct": "24小时实现波动率 (%)",
+    "volume_24h": "24小时成交量",
     "max_drawdown_24h_pct": "24小时最大回撤 (%)",
     "max_drawdown_7d_pct": "7天最大回撤 (%)",
     "historical_percentile": "历史分位",
     "history_days": "历史样本天数",
+    "historical_mean": "历史平均波动率 (%)",
+    "historical_std": "历史波动率标准差 (%)",
+    "z_score": "相对异常 z-score",
+    "anomaly_level": "波动异常等级",
+    "anomaly_sample_size": "异常分析样本数",
+    "volume_historical_mean": "历史24小时对数成交量均值",
+    "volume_historical_std": "历史24小时对数成交量标准差",
+    "volume_historical_percentile": "24小时成交量历史分位",
+    "volume_z_score": "成交量相对异常 z-score",
+    "volume_anomaly_level": "成交量异常等级",
+    "volume_anomaly_sample_size": "成交量异常分析样本数",
     "mempool_count": "Mempool交易数",
     "mempool_vbytes": "Mempool总vBytes",
     "estimated_backlog_blocks": "预计积压区块数",
@@ -75,12 +87,13 @@ def render_report(
         "",
     ]
     for index, finding in enumerate(findings, 1):
+        data_time = finding.data_time.isoformat() if finding.data_time is not None else "不可用"
         lines.extend([
             f"## {index}. {finding.title}：{_LEVEL[finding.level]}",
             "",
             finding.summary,
             "",
-            f"- 数据时间：{finding.data_time.isoformat()}",
+            f"- 数据时间：{data_time}",
             f"- 判断阈值：{finding.threshold}",
             f"- 置信度：{finding.confidence:.0%}",
         ])
