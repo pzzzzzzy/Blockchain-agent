@@ -1,4 +1,5 @@
 import asyncio
+import math
 import uuid
 from dataclasses import asdict
 from datetime import datetime
@@ -89,6 +90,14 @@ class RiskAssessmentService:
             180,
             before_day=created_at.date(),
         )
+        history_values = [value for value in history_values if math.isfinite(value) and value >= 0]
+        volume_history_values = self.history.values(
+            request.venue.value,
+            request.pair,
+            "volume_24h",
+            180,
+            before_day=created_at.date(),
+        )
 
         # Refresh executable liquidity last so report assembly and slower chain calls
         # cannot make an otherwise-valid two-second snapshot stale before the gate.
@@ -144,6 +153,7 @@ class RiskAssessmentService:
                 current_volatility,
                 history_values,
                 gate.confidence,
+                volume_history_values,
             ),
             settlement_finding(request, chain, gate.confidence),
             evidence_finding(gate, created_at),
@@ -204,6 +214,16 @@ class RiskAssessmentService:
                 created_at.date(),
                 "rv_24h_pct",
                 rv_24h,
+                candles.source,
+            )
+        volume_24h = current_volatility.metrics["volume_24h"]
+        if volume_24h is not None:
+            self.history.upsert(
+                request.venue.value,
+                request.pair,
+                created_at.date(),
+                "volume_24h",
+                volume_24h,
                 candles.source,
             )
         return response

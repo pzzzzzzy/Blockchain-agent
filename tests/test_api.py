@@ -117,8 +117,10 @@ def test_kline_evidence_in_single_and_batch_reports(monkeypatch, case):
             assert data_time is None
             assert "数据时间：不可用" in assessment["report_markdown"]
     if case == "unclosed":
-        assert history.upsert.call_count == 3
-        assert all(call.args[4] == 0 for call in history.upsert.call_args_list)
+        assert history.upsert.call_count == 6
+        assert {
+            (call.args[3], call.args[4]) for call in history.upsert.call_args_list
+        } == {("rv_24h_pct", 0), ("volume_24h", 288)}
         assert 'class="bar orange"' in batch_report["report_html"]
     else:
         history.upsert.assert_not_called()
@@ -141,8 +143,9 @@ def test_history_evidence_in_rating_batch_ranking_and_reports(
     now = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
     history = HistoryStore(str(tmp_path / "history.db"))
     history.upsert_many(
-        ("coinbase", "ETH-USD", now.date() - timedelta(days=day), "rv_24h_pct", 1.0, "coinbase")
+        ("coinbase", "ETH-USD", now.date() - timedelta(days=day), metric, float(day), "coinbase")
         for day in range(1, history_days + 1)
+        for metric in ("rv_24h_pct", "volume_24h")
     )
     if include_other_metric:
         history.upsert(
@@ -201,6 +204,8 @@ def test_history_evidence_in_rating_batch_ranking_and_reports(
         assert volatility["metrics"]["rv_24h_pct"] == 0
         assert volatility["metrics"]["history_days"] == history_days
         assert volatility["metrics"]["historical_percentile"] == expected_percentile
+        assert (volatility["metrics"]["z_score"] is not None) == eligible
+        assert (volatility["metrics"]["volume_z_score"] is not None) == eligible
         check = next(check for check in assessment["gate"]["checks"] if check["name"] == "historical_baseline")
         assert check["observed"] == history_days
         assert check["threshold"] == 30
@@ -213,6 +218,14 @@ def test_history_evidence_in_rating_batch_ranking_and_reports(
     percentile_label = "0.000" if eligible else "不可用"
     assert f"历史分位：{percentile_label}（{history_days}天样本）" in markdown
     assert f"<td>{percentile_label}</td><td>{history_days}</td>" in html
+    assert "成交量 log z-score" in html
+    if eligible:
+        for field in ("z_score", "volume_z_score"):
+            value = next(
+                finding["metrics"][field] for finding in target["assessment"]["findings"]
+                if finding["category"] == "volatility"
+            )
+            assert f"<td>{value:.3f}</td>" in html
     assert ('class="bar orange"' in html) == eligible
     if not eligible:
         reason = f"历史样本不足，当前有 {history_days} 天有效历史样本，至少需要 30 天"

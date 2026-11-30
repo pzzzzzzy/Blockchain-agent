@@ -175,6 +175,12 @@ def max_drawdown(candles: List[Candle]) -> Optional[float]:
     return abs(worst)
 
 
+def sum_24h_volume(volumes: List[float]) -> Optional[float]:
+    if len(volumes) != 288 or any(not math.isfinite(value) or value < 0 for value in volumes):
+        return None
+    return sum(volumes)
+
+
 def volatility_metrics(series: CandleSeries, evaluated_at: datetime) -> VolatilityResult:
     interval = timedelta(seconds=series.interval_seconds)
     closed = [
@@ -186,6 +192,11 @@ def volatility_metrics(series: CandleSeries, evaluated_at: datetime) -> Volatili
     end = datetime.fromtimestamp(epoch_seconds - epoch_seconds % 300, tz=timezone.utc)
     candles_1h, window_1h = _check_window(closed, end, 60, series.interval_seconds)
     candles_24h, window_24h = _check_window(closed, end, 1440, series.interval_seconds)
+    # The first close anchors the first return. Only the following 288 bars contribute volume.
+    volume_24h = (
+        sum_24h_volume([candle.volume for candle in candles_24h[1:]])
+        if window_24h.reason is None else None
+    )
     latest_close = closed[-1][0] if closed else None
     drawdown_7d = None
     if latest_close is not None:
@@ -196,6 +207,7 @@ def volatility_metrics(series: CandleSeries, evaluated_at: datetime) -> Volatili
         metrics={
             "rv_1h_pct": realized_volatility(candles_1h) if window_1h.reason is None else None,
             "rv_24h_pct": realized_volatility(candles_24h) if window_24h.reason is None else None,
+            "volume_24h": volume_24h,
             "max_drawdown_24h_pct": max_drawdown(candles_24h) if window_24h.reason is None else None,
             "max_drawdown_7d_pct": drawdown_7d,
         },
@@ -209,6 +221,83 @@ def percentile_rank(value: Optional[float], history: List[float]) -> Optional[fl
         return None
     below_or_equal = sum(1 for item in history if item <= value)
     return below_or_equal / len(history) * 100
+
+
+def relative_anomaly(
+    value: Optional[float], history: List[float], min_samples: int = 30
+) -> Dict[str, object]:
+    """Describe how unusually high a current value is versus its own history.
+
+    This is deliberately one-sided for risk metrics such as volatility: values
+    below the historical mean are not treated as risk anomalies.  The caller
+    can keep its existing decision thresholds while exposing the additional
+    diagnostic fields in reports.
+    """
+    clean_history = [
+        float(item)
+        for item in history
+        if isinstance(item, (int, float)) and math.isfinite(float(item))
+    ]
+    sample_size = len(clean_history)
+    base = {
+        "anomaly_sample_size": sample_size,
+        "historical_mean": None,
+        "historical_std": None,
+        "z_score": None,
+        "anomaly_level": "unknown",
+        "historical_percentile": None,
+    }
+    if value is None or not math.isfinite(float(value)) or sample_size < min_samples:
+        return base
+
+    current = float(value)
+    mean = statistics.mean(clean_history)
+    std = statistics.stdev(clean_history) if sample_size > 1 else 0.0
+    percentile = percentile_rank(current, clean_history)
+    base.update(
+        {
+            "historical_mean": mean,
+            "historical_std": std,
+            "historical_percentile": percentile,
+        }
+    )
+
+    # A flat historical series has no meaningful finite z-score.  Still report
+    # an elevated value as anomalous instead of dividing by zero.
+    if math.isclose(std, 0.0, abs_tol=1e-12):
+        base["anomaly_level"] = "extreme" if current > mean else "normal"
+        return base
+
+    z_score = (current - mean) / std
+    base["z_score"] = z_score
+    if z_score >= 3:
+        base["anomaly_level"] = "extreme"
+    elif z_score >= 2:
+        base["anomaly_level"] = "elevated"
+    else:
+        base["anomaly_level"] = "normal"
+    return base
+
+
+def log_relative_anomaly(
+    value: Optional[float], history: List[float], min_samples: int = 30
+) -> Dict[str, object]:
+    """Calculate a relative anomaly after applying log(1 + value).
+
+    Raw trading volume is strongly right-skewed: a few unusually active days
+    can be orders of magnitude larger than ordinary days. The log transform
+    makes its z-score suitable for a human-readable risk report while keeping
+    the comparison within the same pair and venue.
+    """
+    logged_history = [
+        math.log1p(float(item))
+        for item in history
+        if isinstance(item, (int, float))
+        and math.isfinite(float(item))
+        and float(item) >= 0
+    ]
+    logged_value = math.log1p(value) if value is not None and math.isfinite(value) and value >= 0 else None
+    return relative_anomaly(logged_value, logged_history, min_samples)
 
 
 def recent_block_interval_minutes(blocks: List[Dict]) -> Optional[float]:
