@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from btc_risk_agent.clients import DataSourceError
 from btc_risk_agent.config import settings
-from btc_risk_agent.history import HistoryStore
+from btc_risk_agent.history import HistoryStore, LEGACY_KRAKEN_ARCHIVE_SOURCE
 from btc_risk_agent.main import app
 from btc_risk_agent.models import (
     BookLevel, Candle, CandleSeries, MarketQuote, OrderBookSnapshot, QuoteTimestampType,
@@ -150,6 +150,10 @@ def test_history_evidence_in_rating_batch_ranking_and_reports(
     if include_other_metric:
         history.upsert(
             "coinbase", "ETH-USD", now.date() - timedelta(days=30), "rv_1h_pct", 1.0, "coinbase"
+        )
+        history.upsert_many(
+            ("coinbase", "ETH-USD", now.date() - timedelta(days=30), metric, 1.0, LEGACY_KRAKEN_ARCHIVE_SOURCE)
+            for metric in ("rv_24h_pct", "volume_24h")
         )
 
     history_settings = replace(settings, min_history_days=30)

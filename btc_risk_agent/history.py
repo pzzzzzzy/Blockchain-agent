@@ -6,6 +6,10 @@ from typing import Iterable, List, Optional, Tuple
 from .config import settings
 
 
+LEGACY_KRAKEN_ARCHIVE_SOURCE = "kraken_ohlcvt"
+KRAKEN_ARCHIVE_SOURCE = "kraken_ohlcvt_5m_validated"
+
+
 class HistoryStore:
     def __init__(self, path: str = settings.history_db_path):
         self.path = path
@@ -74,7 +78,9 @@ class HistoryStore:
         before_day: Optional[date] = None,
     ) -> List[float]:
         day_filter = " AND day < ?" if before_day is not None else ""
-        parameters = [venue, pair, metric]
+        # Older archive imports could join returns across missing bars or store
+        # partial daily volumes. The raw candles are needed to rebuild those rows.
+        parameters = [venue, pair, metric, LEGACY_KRAKEN_ARCHIVE_SOURCE]
         if before_day is not None:
             parameters.append(before_day.isoformat())
         parameters.append(limit_days)
@@ -82,7 +88,7 @@ class HistoryStore:
             rows = connection.execute(
                 f"""
                 SELECT value FROM daily_metrics
-                WHERE venue=? AND pair=? AND metric=?
+                WHERE venue=? AND pair=? AND metric=? AND source<>?
                 {day_filter}
                 ORDER BY day DESC LIMIT ?
                 """,

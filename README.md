@@ -377,15 +377,15 @@ uvicorn btc_risk_agent.main:app --reload
 ## 11. 准备历史基线
 
 ```bash
-source .venv/bin/activate
-python scripts/prepare_multi_asset_history.py --quarters 2026Q2 2026Q3
+python -m pip install -e ".[history]"
+python -m scripts.prepare_multi_asset_history --quarters 2026Q2 2026Q3
 ```
 
-脚本通过HTTP Range读取Kraken季度ZIP中的5分钟文件，并把每日24小时实现波动率写入`data/risk_history.db`。
+从仓库根目录运行。脚本通过 HTTP Range 读取 Kraken 季度 ZIP 中的 5 分钟文件，将每日实现波动率和成交量写入 `HISTORY_DB_PATH`（默认 `data/risk_history.db`）。导入后运行 `python -m scripts.live_batch_report --output-dir outputs/live-preview` 生成新报告。
 
-导入脚本同时建立波动率和成交量基线。只含波动率的旧数据库仍可使用，重新导入可补齐成交量历史。
+每个历史样本覆盖一个完整的 UTC 日，和实时窗口使用相同的 288 个 5 分钟收益率。对于官方归档省略的无成交区间，只有起止锚点均有实际观测、日内至少 95% 的 K 线存在时，脚本才沿用前一个收盘价并记 0 成交量。手工 CSV 导入使用严格连续窗口，遇到未知缺口就跳过受影响的日期。历史查询最多取最近 180 个有效日期，达到 30 个有效日期可计算分位，日期允许间断。
 
-历史基线必须使用相同交易所、交易对和采样频率。不能用Kraken数据替代Coinbase历史分位。
+旧导入器写入的季度归档记录需要重新从原始 5 分钟 K 线导入。历史基线按交易所、交易对和采样频率匹配。首次运行实时报告时，本地数据库可能只有当天观测，历史查询从以前的日期取样。
 
 ## 12. API示例
 
