@@ -16,7 +16,7 @@ from .models import (
     RiskFinding,
     RiskLevel,
 )
-from .portfolio import batch_score_summary
+from .portfolio import batch_score_summary, is_rankable
 
 
 class _NarrativeDraft(BaseModel):
@@ -190,7 +190,7 @@ class LocalDeepSeekNarrator:
 
     async def explain_portfolio(self, comparisons: List[PairComparison]) -> BatchNarrative:
         locked_prefix = batch_score_summary(comparisons)
-        eligible = [item for item in comparisons if item.assessment.gate.status != GateStatus.FAIL]
+        eligible = [item for item in comparisons if is_rankable(item.assessment)]
         if not eligible:
             return BatchNarrative(
                 provider="deterministic-template",

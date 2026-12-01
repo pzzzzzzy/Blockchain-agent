@@ -152,17 +152,23 @@ def _metric(item: PairComparison, category: str, key: str) -> Optional[float]:
     return float(value) if isinstance(value, (int, float)) else None
 
 
+def is_rankable(assessment: AssessmentResponse) -> bool:
+    return assessment.gate.status != GateStatus.FAIL and assessment.overall_level != RiskLevel.UNKNOWN
+
+
 def _score_extreme(item: PairComparison, label: str) -> str:
-    status = f"{_FAILED_ROW} · " if item.assessment.gate.status == GateStatus.FAIL else ""
-    return f"{status}{label}：{item.pair}（{item.risk_score:.2f}/100）"
+    return f"{label}：{item.pair}（{item.risk_score:.2f}/100）"
 
 
 def batch_score_summary(comparisons: List[PairComparison]) -> str:
-    if all(item.assessment.gate.status == GateStatus.FAIL for item in comparisons):
+    eligible = [item for item in comparisons if is_rankable(item.assessment)]
+    if not eligible:
         return f"{_FAILED_BATCH}。"
+    if len(eligible) == 1:
+        return f"{_score_extreme(eligible[0], '唯一可排名交易对')}。"
     return "。".join((
-        _score_extreme(comparisons[0], "最低比较分"),
-        _score_extreme(comparisons[-1], "最高比较分"),
+        _score_extreme(eligible[0], "最低比较分"),
+        _score_extreme(eligible[-1], "最高比较分"),
     )) + "。"
 
 
@@ -263,7 +269,7 @@ def render_batch_markdown(
         "综合比较分为各维度贡献分之和，用于同批次横向比较。总体风险等级由质量闸门和风险规则判定。",
         "",
     ]
-    if narrative and any(item.assessment.gate.status != GateStatus.FAIL for item in comparisons):
+    if narrative and any(is_rankable(item.assessment) for item in comparisons):
         mode = f"本地模型 {narrative.model}" if narrative.used_llm else "确定性模板"
         lines.extend(["## Agent 总结", "", f"- 生成方式：{mode}", f"- {narrative.executive_summary}", ""])
     lines.extend([
@@ -275,12 +281,9 @@ def render_batch_markdown(
         "|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---|",
     ])
     for item in comparisons:
-        level = (
-            _FAILED_ROW if item.assessment.gate.status == GateStatus.FAIL
-            else _LEVEL_ZH[item.assessment.overall_level]
-        )
+        rank, level = _rank_and_level(item)
         lines.append(
-            f"| {item.rank} | {item.pair} | {item.risk_score:.2f} | "
+            f"| {rank} | {item.pair} | {item.risk_score:.2f} | "
             f"{level} | "
             f"{_fmt(_metric(item, 'execution', 'total_cost_pct'), '%')} | "
             f"{_fmt(_metric(item, 'volatility', 'rv_24h_pct'), '%', '不可用')} | "
@@ -297,9 +300,11 @@ def render_batch_markdown(
         volatility = findings.get("volatility")
         evidence = findings.get("evidence")
         status = item.assessment.gate.status
-        heading = _FAILED_ROW if status == GateStatus.FAIL else f"{_LEVEL_ZH[item.assessment.overall_level]}风险"
+        rankable = is_rankable(item.assessment)
+        heading = _FAILED_ROW if not rankable else f"{_LEVEL_ZH[item.assessment.overall_level]}风险"
+        prefix = f"{item.rank}. " if rankable and item.rank is not None else ""
         lines.extend([
-            f"### {item.rank}. {item.pair} · {heading}",
+            f"### {prefix}{item.pair} · {heading}",
             "",
             f"- 综合比较分：{item.risk_score:.2f}/100",
         ])
@@ -348,6 +353,13 @@ def render_batch_markdown(
     return "\n".join(lines)
 
 
+def _rank_and_level(item: PairComparison) -> Tuple[str, str]:
+    if not is_rankable(item.assessment):
+        return "—", f"{_FAILED_ROW} · 不参与排名"
+    rank = str(item.rank) if item.rank is not None else "—"
+    return rank, _LEVEL_ZH[item.assessment.overall_level]
+
+
 def _fmt(value: Optional[float], suffix: str, missing: str = "—") -> str:
     return missing if value is None else f"{value:.3f}{suffix}"
 
@@ -368,10 +380,11 @@ def _bar(
 
 def _html_contributions(item: PairComparison) -> str:
     gate = item.assessment.gate.status
-    status = _FAILED_ROW if gate == GateStatus.FAIL else gate.value
+    rankable = is_rankable(item.assessment)
+    status = f"{_FAILED_ROW} · 不参与排名" if not rankable else gate.value
     checks = "；".join(_quality_checks(item))
     notice = ""
-    if gate != GateStatus.PASS:
+    if gate != GateStatus.PASS or not rankable:
         notice = f'<p class="quality-status {gate.value.lower()}">{status}'
         notice += f" · {escape(checks)}</p>" if checks else "</p>"
 
@@ -459,12 +472,9 @@ def render_batch_html(
             level = finding.level if finding else RiskLevel.UNKNOWN
             cells.append(f'<td><span class="level {level.value}">{_LEVEL_ZH[level]}</span></td>')
         matrix_rows.append(f'<tr><th>{escape(item.pair)}</th>{"".join(cells)}</tr>')
-        level = (
-            _FAILED_ROW if item.assessment.gate.status == GateStatus.FAIL
-            else _LEVEL_ZH[item.assessment.overall_level]
-        )
+        rank, level = _rank_and_level(item)
         rows.append(
-            f'<tr><td>{item.rank}</td><th>{escape(item.pair)}</th><td>{item.risk_score:.2f}</td>'
+            f'<tr><td>{rank}</td><th>{escape(item.pair)}</th><td>{item.risk_score:.2f}</td>'
             f'<td>{level}</td><td>{_fmt(cost, "%")}</td>'
             f'<td>{_fmt(impact, "%")}</td><td>{_fmt(rv24, "%", "不可用")}</td>'
             f'<td>{_fmt(percentile, "", "不可用")}</td>'
@@ -478,7 +488,7 @@ def render_batch_html(
     overview = batch_score_summary(comparisons)
     summary = overview
     if narrative and narrative.used_llm and any(
-        item.assessment.gate.status != GateStatus.FAIL for item in comparisons
+        is_rankable(item.assessment) for item in comparisons
     ):
         summary = narrative.executive_summary
     return f"""<!doctype html>

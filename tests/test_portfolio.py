@@ -130,8 +130,9 @@ def test_batch_endpoint_reports_same_weights_and_points(monkeypatch):
     assert "<details><summary>查看计算明细" in html
 
 
-@pytest.mark.parametrize("all_failed", [False, True])
-def test_batch_failure_summary_and_tied_ranking(monkeypatch, all_failed):
+@pytest.mark.parametrize("case", ["missing_book", "all_failed", "stale_low_score"])
+def test_batch_failure_excludes_unknown_pairs_from_ranking(monkeypatch, case):
+    all_failed = case == "all_failed"
     offline = dict(name="order_book", status="FAIL", detail="订单簿不可用")
     results = {
         "BTC-USD": assessment(status="FAIL", confidence=0, checks=[offline]),
@@ -140,6 +141,10 @@ def test_batch_failure_summary_and_tied_ranking(monkeypatch, all_failed):
             if all_failed else assessment(pair="ETH-USD")
         ),
     }
+    if case == "stale_low_score":
+        # A stale book can still produce a score lower than a usable snapshot.
+        findings = assessment(cost=0.1, percentile=0).findings
+        results["BTC-USD"] = results["BTC-USD"].model_copy(update={"findings": findings})
     with TestClient(app) as client:
         service = app.state.service
         monkeypatch.setattr(service, "assess", AsyncMock(side_effect=lambda request, **_: results[request.pair]))
@@ -153,18 +158,30 @@ def test_batch_failure_summary_and_tied_ranking(monkeypatch, all_failed):
     expected_order = ["BTC-USD", "ETH-USD"] if all_failed else ["ETH-USD", "BTC-USD"]
     assert [item["pair"] for item in batch["comparisons"]] == expected_order
     failed = next(item for item in batch["comparisons"] if item["pair"] == "BTC-USD")
-    assert failed["risk_score"] == 92
+    assert failed["rank"] is None
     assert failed["assessment"]["overall_level"] == "unknown"
+    if case == "stale_low_score":
+        assert failed["risk_score"] < batch["comparisons"][0]["risk_score"]
+    else:
+        assert failed["risk_score"] == 92
+    expected_pair = None if all_failed else "ETH-USD"
+    assert batch["lowest_risk_pair"] == batch["highest_risk_pair"] == expected_pair
+    assert [item["rank"] for item in batch["comparisons"]] == (
+        [None, None] if all_failed else [1, None]
+    )
     assert all("相对风险最高" not in batch[field] for field in ("report_html", "report_markdown"))
     assert batch["llm_narrative"]["used_llm"] is False
     post.assert_not_awaited()
     for field in ("report_html", "report_markdown"):
         assert "证据不足 · 总体风险未知" in batch[field]
         assert "订单簿不可用" in batch[field]
+        assert "不参与排名" in batch[field]
         if all_failed:
             assert "本批次无可靠风险结论" in batch[field]
         else:
-            assert "证据不足 · 总体风险未知 · 最高比较分：BTC-USD（92.00/100）" in batch[field]
+            assert "唯一可排名交易对：ETH-USD（60.00/100）" in batch[field]
+    assert "| — | BTC-USD |" in batch["report_markdown"]
+    assert "<td>—</td><th>BTC-USD</th>" in batch["report_html"]
 
 
 def test_legacy_record_renders_historical_total_without_breakdown():

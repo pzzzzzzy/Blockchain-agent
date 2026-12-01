@@ -31,7 +31,7 @@ from .models import (
     SourceCheck,
     utcnow,
 )
-from .portfolio import render_batch_html, render_batch_markdown, score_comparison
+from .portfolio import is_rankable, render_batch_html, render_batch_markdown, score_comparison
 from .quality import assess_quality, cross_source_timing_checks
 from .report import render_report
 
@@ -252,27 +252,29 @@ class RiskAssessmentService:
                 return await self.assess(payload, use_llm=False)
 
         assessments = await asyncio.gather(*(assess_pair(pair) for pair in request.pairs))
-        ranked = sorted(
-            ((score_comparison(assessment), assessment) for assessment in assessments),
-            key=lambda item: (item[0][0], item[1].request.pair),
+        scored = sorted(
+            ((is_rankable(assessment), score_comparison(assessment), assessment)
+             for assessment in assessments),
+            key=lambda item: (not item[0], item[1][0], item[2].request.pair),
         )
         comparisons = [
             PairComparison(
-                rank=index,
+                rank=index if rankable else None,
                 pair=assessment.request.pair,
                 risk_score=score,
                 assessment=assessment,
                 score_breakdown=breakdown,
             )
-            for index, ((score, breakdown), assessment) in enumerate(ranked, 1)
+            for index, (rankable, (score, breakdown), assessment) in enumerate(scored, 1)
         ]
+        ranked = [item for item in comparisons if item.rank is not None]
         narrative = await self.narrator.explain_portfolio(comparisons)
         response = BatchAssessmentResponse(
             batch_id=batch_id,
             created_at=created_at,
             request=request,
-            lowest_risk_pair=comparisons[0].pair if comparisons else None,
-            highest_risk_pair=comparisons[-1].pair if comparisons else None,
+            lowest_risk_pair=ranked[0].pair if ranked else None,
+            highest_risk_pair=ranked[-1].pair if ranked else None,
             comparisons=comparisons,
             llm_narrative=narrative,
             report_markdown=render_batch_markdown(comparisons, narrative),

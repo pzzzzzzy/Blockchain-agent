@@ -4,9 +4,10 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .coverage
-data/*.db
-data/*.db-*
-data/kraken/
+/data/
+/outputs/live-preview/
+/outputs/quality-experiment*/
+/multi-asset-risk-dashboard.png
 .env
 .ollama-home/
 tools/ollama/

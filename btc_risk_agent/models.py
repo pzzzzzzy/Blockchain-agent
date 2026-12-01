@@ -253,7 +253,7 @@ class ScoreContribution(BaseModel):
 
 
 class PairComparison(BaseModel):
-    rank: int
+    rank: Optional[int]
     pair: str
     risk_score: float = Field(ge=0, le=100)
     assessment: AssessmentResponse
