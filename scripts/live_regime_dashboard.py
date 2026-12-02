@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from btc_risk_agent.clients import build_http_client
-from btc_risk_agent.history import HistoryStore
+from btc_risk_agent.history import HistoryStore, LEGACY_KRAKEN_ARCHIVE_SOURCE
 from btc_risk_agent.models import AssessmentRequest, DEFAULT_COMPARISON_PAIRS, Venue
 from btc_risk_agent.regime_dashboard import render_market_regime_dashboard
 from btc_risk_agent.regime_live import assess_live_regime
@@ -32,10 +32,10 @@ def load_dated_volatility_history(
             """
             SELECT day, value
             FROM daily_metrics
-            WHERE venue=? AND pair=? AND metric='rv_24h_pct' AND day < ?
+            WHERE venue=? AND pair=? AND metric='rv_24h_pct' AND source<>? AND day < ?
             ORDER BY day DESC LIMIT ?
             """,
-            (venue, pair, before_day.isoformat(), limit),
+            (venue, pair, LEGACY_KRAKEN_ARCHIVE_SOURCE, before_day.isoformat(), limit),
         ).fetchall()
     points = []
     for day_value, value in reversed(rows):

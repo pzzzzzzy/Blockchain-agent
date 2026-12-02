@@ -1,9 +1,13 @@
 """Cross-pair scoring and self-contained comparison reports."""
 
+from decimal import Decimal
 from html import escape
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from .models import AssessmentResponse, BatchNarrative, PairComparison, RiskFinding, RiskLevel
+from .models import (
+    AssessmentResponse, BatchNarrative, GateStatus, PairComparison, RiskFinding,
+    QualityResult, RiskLevel, ScoreContribution,
+)
 
 
 _LEVEL_SCORE = {
@@ -18,6 +22,29 @@ _LEVEL_ZH = {
     RiskLevel.HIGH: "高",
     RiskLevel.UNKNOWN: "未知",
 }
+SCORE_COMPONENT_LABELS = {
+    "execution": "成交成本",
+    "volatility": "市场波动",
+    "settlement": "链上结算",
+    "evidence": "数据质量",
+}
+_REASON_ZH = {
+    "cost_ratio": "综合成本相对成本上限",
+    "insufficient_book_depth": "可见订单簿覆盖不足 1 倍",
+    "execution_metrics_unavailable": "综合成本或订单簿覆盖率不可用",
+    "historical_percentile": "同交易所、同交易对的历史波动分位",
+    "volatility_window_incomplete": "24 小时 K 线窗口不完整",
+    "history_insufficient": "有效历史样本不足",
+    "percentile_unavailable": "历史波动分位不可用",
+    "gate_floor": "采用质量闸门基础分",
+    "confidence_penalty": "置信度惩罚高于闸门基础分",
+    "evidence_unavailable": "缺少证据评估，按零置信度处理",
+    "settlement_level": "按链上结算风险等级计分",
+    "settlement_unknown": "链上结算风险等级未知",
+}
+_FAILED_ROW = "证据不足 · 总体风险未知"
+_FAILED_BATCH = "本批次无可靠风险结论"
+_ROUNDING_NOTE = "贡献分按未舍入子分计算，显示值加总等于综合比较分。"
 
 
 def findings_by_category(assessment: AssessmentResponse) -> Dict[str, RiskFinding]:
@@ -26,7 +53,19 @@ def findings_by_category(assessment: AssessmentResponse) -> Dict[str, RiskFindin
 
 def comparison_score(assessment: AssessmentResponse) -> float:
     """Return a conservative 0-100 comparison score; higher means riskier."""
-    findings = findings_by_category(assessment)
+    return score_comparison(assessment)[0]
+
+
+def score_comparison(assessment: AssessmentResponse) -> Tuple[float, List[ScoreContribution]]:
+    return score_findings(
+        assessment.request.max_total_cost_pct, assessment.gate, assessment.findings
+    )
+
+
+def score_findings(
+    limit: float, gate: QualityResult, risk_findings: List[RiskFinding]
+) -> Tuple[float, List[ScoreContribution]]:
+    findings = {finding.category: finding for finding in risk_findings}
     settlement = findings.get("settlement")
     settlement_applicable = bool(settlement and settlement.metrics.get("applicable"))
     weights = (
@@ -37,10 +76,14 @@ def comparison_score(assessment: AssessmentResponse) -> float:
     execution = findings.get("execution")
     total_cost = execution.metrics.get("total_cost_pct") if execution else None
     coverage = execution.metrics.get("coverage_ratio") if execution else None
-    limit = assessment.request.max_total_cost_pct
-    if total_cost is None or coverage is None or coverage < 1:
+    if coverage is not None and coverage < 1:
         execution_score = 100.0
+        execution_reason = "insufficient_book_depth"
+    elif total_cost is None or coverage is None:
+        execution_score = 100.0
+        execution_reason = "execution_metrics_unavailable"
     else:
+        execution_reason = "cost_ratio"
         ratio = float(total_cost) / limit
         execution_score = (
             min(100.0, ratio * 80.0)
@@ -51,22 +94,61 @@ def comparison_score(assessment: AssessmentResponse) -> float:
     volatility = findings.get("volatility")
     percentile = volatility.metrics.get("historical_percentile") if volatility else None
     volatility_score = float(percentile) if percentile is not None else 80.0
+    if percentile is not None:
+        volatility_reason = "historical_percentile"
+    elif volatility and volatility.metrics.get("rv_24h_pct") is None:
+        volatility_reason = "volatility_window_incomplete"
+    elif any(
+        check.name == "historical_baseline" and check.status != GateStatus.PASS
+        for check in gate.checks
+    ):
+        volatility_reason = "history_insufficient"
+    else:
+        volatility_reason = "percentile_unavailable"
 
     evidence = findings.get("evidence")
     gate_floor = {"PASS": 10.0, "DEGRADED": 60.0, "FAIL": 100.0}[
-        assessment.gate.status.value
+        gate.status.value
     ]
-    evidence_score = max(
-        gate_floor, (1.0 - (evidence.confidence if evidence else 0.0)) * 100.0
-    )
-    component_scores = {
-        "execution": execution_score,
-        "volatility": volatility_score,
-        "evidence": evidence_score,
-        "settlement": _LEVEL_SCORE[settlement.level] if settlement else 80.0,
+    penalty = (1.0 - (evidence.confidence if evidence else 0.0)) * 100.0
+    evidence_score = max(gate_floor, penalty)
+    if penalty <= gate_floor:
+        evidence_reason = "gate_floor"
+    else:
+        evidence_reason = "confidence_penalty" if evidence else "evidence_unavailable"
+
+    components = {
+        "execution": (execution_score, execution_reason, execution_reason != "cost_ratio"),
+        "volatility": (volatility_score, volatility_reason, percentile is None),
+        "evidence": (evidence_score, evidence_reason, evidence_reason == "evidence_unavailable"),
     }
-    score = sum(component_scores[key] * weight for key, weight in weights.items())
-    return round(score, 2)
+    if settlement_applicable and settlement:
+        unknown = settlement.level == RiskLevel.UNKNOWN
+        reason = "settlement_unknown" if unknown else "settlement_level"
+        components["settlement"] = (_LEVEL_SCORE[settlement.level], reason, unknown)
+
+    # Preserve the original floating-point total and use decimal arithmetic
+    # for the allocation so equal remainders follow the dimension order.
+    total = round(sum(components[key][0] * weight for key, weight in weights.items()), 2)
+    raw_cents = {
+        key: Decimal(str(components[key][0])) * Decimal(str(weight)) * 100
+        for key, weight in weights.items()
+    }
+    cents = {key: int(value) for key, value in raw_cents.items()}
+    remaining = round(total * 100) - sum(cents.values())
+    priority = sorted(weights, key=lambda key: raw_cents[key] - cents[key], reverse=True)
+    for key in priority[:remaining]:
+        cents[key] += 1
+
+    return total, [
+        ScoreContribution(
+            key=key, component_score=components[key][0], weight=weight,
+            contribution_points=cents[key] / 100,
+            basis="fallback" if components[key][2] else "calculated",
+            reason_code=components[key][1],
+        )
+        for key, weight in weights.items()
+    ]
 
 
 def _metric(item: PairComparison, category: str, key: str) -> Optional[float]:
@@ -77,11 +159,115 @@ def _metric(item: PairComparison, category: str, key: str) -> Optional[float]:
     return float(value) if isinstance(value, (int, float)) else None
 
 
+def is_rankable(assessment: AssessmentResponse) -> bool:
+    return is_score_rankable(assessment.gate.status, assessment.overall_level)
+
+
+def is_score_rankable(gate_status: GateStatus, overall_level: RiskLevel) -> bool:
+    return gate_status != GateStatus.FAIL and overall_level != RiskLevel.UNKNOWN
+
+
+def _score_extreme(item: PairComparison, label: str) -> str:
+    return f"{label}：{item.pair}（{item.risk_score:.2f}/100）"
+
+
+def batch_score_summary(comparisons: List[PairComparison]) -> str:
+    eligible = [item for item in comparisons if is_rankable(item.assessment)]
+    if not eligible:
+        return f"{_FAILED_BATCH}。"
+    if len(eligible) == 1:
+        return f"{_score_extreme(eligible[0], '唯一可排名交易对')}。"
+    return "。".join((
+        _score_extreme(eligible[0], "最低比较分"),
+        _score_extreme(eligible[-1], "最高比较分"),
+    )) + "。"
+
+
+def _largest_contribution(item: PairComparison) -> str:
+    highest = max(part.contribution_points for part in item.score_breakdown)
+    labels = "、".join(
+        SCORE_COMPONENT_LABELS[part.key]
+        for part in item.score_breakdown
+        if part.contribution_points == highest
+    )
+    return f"最大贡献：{labels}（{highest:.2f} 分）"
+
+
+def _quality_checks(item: PairComparison) -> List[str]:
+    return [
+        check.detail for check in item.assessment.gate.checks if check.status != GateStatus.PASS
+    ]
+
+
+def score_contribution_reason(part: ScoreContribution) -> str:
+    reason = _REASON_ZH.get(part.reason_code, part.reason_code)
+    return f"保守计分 · {reason}" if part.basis == "fallback" else reason
+
+
+def _contribution_detail(item: PairComparison, part: ScoreContribution) -> str:
+    finding = findings_by_category(item.assessment).get(part.key)
+    reason = score_contribution_reason(part)
+
+    if part.key == "execution":
+        spread = _metric(item, part.key, "spread_cost_pct")
+        impact = _metric(item, part.key, "book_impact_pct")
+        slippage = spread + impact if spread is not None and impact is not None else None
+        fee = _metric(item, part.key, "trading_fee_pct")
+        fee_basis = finding.metrics.get("trading_fee_basis") if finding else None
+        fee_label = _fmt(fee, "%", "不可用")
+        if fee_basis:
+            fee_label += f"（{fee_basis}）"
+        return (
+            f"{reason}。半边买卖价差 {_fmt(spread, '%', '不可用')}，"
+            f"订单簿冲击 {_fmt(impact, '%', '不可用')}，估算滑点 {_fmt(slippage, '%', '不可用')}，"
+            f"手续费 {fee_label}，预估综合成本 {_fmt(_metric(item, part.key, 'total_cost_pct'), '%', '不可用')}，"
+            f"成本上限 {item.assessment.request.max_total_cost_pct:g}%，"
+            f"覆盖率 {_fmt(_metric(item, part.key, 'coverage_ratio'), ' 倍', '不可用')}。"
+        )
+    if part.key == "volatility":
+        rv24 = _metric(item, part.key, "rv_24h_pct")
+        percentile = _metric(item, part.key, "historical_percentile")
+        days = finding.metrics.get("history_days") if finding else None
+        percentile_label = f"P{percentile:g}" if percentile is not None else "不可用"
+        days_label = f"{days} 天" if days is not None else "不可用"
+        detail = (
+            f"{reason}。24 小时波动率 {_fmt(rv24, '%', '不可用')}，"
+            f"历史分位 {percentile_label}，有效样本 {days_label}。"
+        )
+        return f"{detail}{finding.summary}" if finding and part.basis == "fallback" else detail
+    if part.key == "settlement":
+        level = _LEVEL_ZH[finding.level] if finding else "未知"
+        return f"{reason}。结算等级 {level}。{finding.summary if finding else ''}"
+
+    gate = item.assessment.gate
+    confidence = f"{finding.confidence:.2%}" if finding else "0%（缺失回退值）"
+    checks = "；".join(_quality_checks(item))
+    detail = f"{reason}。质量闸门 {gate.status.value}，证据置信度 {confidence}。"
+    return f"{detail}触发检查：{checks}" if checks else detail
+
+
+def _markdown_contributions(item: PairComparison) -> List[str]:
+    if not item.score_breakdown:
+        return ["- 贡献明细不可用", ""]
+    lines = [
+        f"- {_largest_contribution(item)}",
+        "",
+        "| 维度 | 原始指标与计分依据 | 子分 | 权重 | 贡献分 |",
+        "|---|---|---:|---:|---:|",
+    ]
+    for part in item.score_breakdown:
+        detail = escape(_contribution_detail(item, part)).replace("|", r"\|")
+        detail = " ".join(detail.splitlines())
+        lines.append(
+            f"| {SCORE_COMPONENT_LABELS[part.key]} | {detail} | {part.component_score:.2f} | "
+            f"{part.weight:.0%} | {part.contribution_points:.2f} |"
+        )
+    return [*lines, ""]
+
+
 def render_batch_markdown(
     comparisons: List[PairComparison], narrative: Optional[BatchNarrative]
 ) -> str:
-    lowest = comparisons[0]
-    highest = comparisons[-1]
     sample_request = comparisons[0].assessment.request
     lines = [
         "# 多交易对风险比较报告",
@@ -92,27 +278,27 @@ def render_batch_markdown(
         f"- 交易手续费输入：{sample_request.trading_fee_pct if sample_request.trading_fee_pct is not None else '平台默认估算'}%",
         f"- 最大可接受综合成本：{sample_request.max_total_cost_pct}%",
         "",
-        f"**相对风险最低：{lowest.pair}（{lowest.risk_score:.1f}/100）**  ",
-        f"**相对风险最高：{highest.pair}（{highest.risk_score:.1f}/100）**",
+        f"**{batch_score_summary(comparisons)}**",
         "",
-        "风险分数用于同批次横向比较：成交成本相对用户上限、24小时波动历史分位和证据质量"
-        "分别占45%/40%/15%；未知波动按80分保守处理。",
+        "综合比较分为各维度贡献分之和，用于同批次横向比较。总体风险等级由质量闸门和风险规则判定。",
         "",
     ]
-    if narrative:
+    if narrative and any(is_rankable(item.assessment) for item in comparisons):
         mode = f"本地模型 {narrative.model}" if narrative.used_llm else "确定性模板"
         lines.extend(["## Agent 总结", "", f"- 生成方式：{mode}", f"- {narrative.executive_summary}", ""])
     lines.extend([
         "## 排名总览",
         "",
-        "| 排名 | 交易对 | 风险分数 | 总体 | 综合成本 | 24h波动 | 历史分位 | 波动z-score | 成交量log z-score | 24h回撤 | 证据闸门 |",
+        _ROUNDING_NOTE,
+        "",
+        "| 排名 | 交易对 | 综合比较分 | 总体风险等级 | 综合成本 | 24h波动 | 历史分位 | 波动z-score | 成交量log z-score | 24h回撤 | 证据闸门 |",
         "|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---|",
     ])
     for item in comparisons:
-        findings = findings_by_category(item.assessment)
+        rank, level = _rank_and_level(item)
         lines.append(
-            f"| {item.rank} | {item.pair} | {item.risk_score:.1f} | "
-            f"{_LEVEL_ZH[item.assessment.overall_level]} | "
+            f"| {rank} | {item.pair} | {item.risk_score:.2f} | "
+            f"{level} | "
             f"{_fmt(_metric(item, 'execution', 'total_cost_pct'), '%')} | "
             f"{_fmt(_metric(item, 'volatility', 'rv_24h_pct'), '%', '不可用')} | "
             f"{_fmt(_metric(item, 'volatility', 'historical_percentile'), '', '不可用')} | "
@@ -127,21 +313,27 @@ def render_batch_markdown(
         execution = findings.get("execution")
         volatility = findings.get("volatility")
         evidence = findings.get("evidence")
+        status = item.assessment.gate.status
+        rankable = is_rankable(item.assessment)
+        heading = _FAILED_ROW if not rankable else f"{_LEVEL_ZH[item.assessment.overall_level]}风险"
+        prefix = f"{item.rank}. " if rankable and item.rank is not None else ""
+        lines.extend([
+            f"### {prefix}{item.pair} · {heading}",
+            "",
+            f"- 综合比较分：{item.risk_score:.2f}/100",
+        ])
+        if status != GateStatus.PASS:
+            lines.append(f"- 质量闸门 {status.value}：{'；'.join(_quality_checks(item)) or heading}")
+        lines.extend(_markdown_contributions(item))
         if not execution or not volatility:
             detail = evidence.summary if evidence else "核心市场数据不可用。"
             lines.extend([
-                f"### {item.rank}. {item.pair} — 数据不可用",
-                "",
-                f"- 风险分数：{item.risk_score:.2f}/100（保守处理）",
                 f"- 原因：{detail}",
                 f"- 结论：{item.assessment.recommendation}",
                 "",
             ])
             continue
         lines.extend([
-            f"### {item.rank}. {item.pair} — {_LEVEL_ZH[item.assessment.overall_level]}风险",
-            "",
-            f"- 风险分数：{item.risk_score:.2f}/100",
             f"- 波动评级（P75/P90规则）：{_LEVEL_ZH[volatility.level]}",
             f"- 中间价：{execution.metrics.get('mid_price')}",
             f"- 综合成本：{execution.metrics.get('total_cost_pct')}%",
@@ -162,7 +354,7 @@ def render_batch_markdown(
             f"- 成交量异常（log尺度）：z-score {_fmt(volatility.metrics.get('volume_z_score'), '', '不可用')}"
             f"；等级 {volatility.metrics.get('volume_anomaly_level')}"
             f"（对数历史均值 {_fmt(volatility.metrics.get('volume_historical_mean'), '', '不可用')}）",
-            f"- 证据：{evidence.summary} 置信度 {evidence.confidence:.0%}",
+            f"- 证据：{evidence.summary} 置信度 {evidence.confidence:.0%}" if evidence else "- 证据评估缺失",
             f"- 结论：{item.assessment.recommendation}",
             "",
         ])
@@ -173,6 +365,13 @@ def render_batch_markdown(
         "非BTC资产的原生链结算数据尚未接入；本报告默认比较交易所内成交风险，不把BTC链数据套用于其他资产。",
     ])
     return "\n".join(lines)
+
+
+def _rank_and_level(item: PairComparison) -> Tuple[str, str]:
+    if not is_rankable(item.assessment):
+        return "—", f"{_FAILED_ROW} · 不参与排名"
+    rank = str(item.rank) if item.rank is not None else "—"
+    return rank, _LEVEL_ZH[item.assessment.overall_level]
 
 
 def _fmt(value: Optional[float], suffix: str, missing: str = "—") -> str:
@@ -193,12 +392,49 @@ def _bar(
     )
 
 
+def _html_contributions(item: PairComparison) -> str:
+    gate = item.assessment.gate.status
+    rankable = is_rankable(item.assessment)
+    status = f"{_FAILED_ROW} · 不参与排名" if not rankable else gate.value
+    checks = "；".join(_quality_checks(item))
+    notice = ""
+    if gate != GateStatus.PASS or not rankable:
+        notice = f'<p class="quality-status {gate.value.lower()}">{status}'
+        notice += f" · {escape(checks)}</p>" if checks else "</p>"
+
+    heading = (
+        f'<div class="score-heading"><strong>{escape(item.pair)}</strong>'
+        f'<span>{item.risk_score:.2f}/100</span></div>'
+    )
+    if not item.score_breakdown:
+        return f'{heading}{notice}<p>贡献明细不可用</p>'
+
+    segments = []
+    details = []
+    for part in item.score_breakdown:
+        label = SCORE_COMPONENT_LABELS[part.key]
+        points = f"{part.contribution_points:.2f}"
+        if part.contribution_points:
+            segments.append(
+                f'<span class="{part.key}" style="width:{points}%" title="{label} {points} 分"></span>'
+            )
+        details.append(
+            f'<li><strong>{label}</strong><p>{escape(_contribution_detail(item, part))}</p>'
+            f'<span>子分 {part.component_score:.2f} × 权重 {part.weight:.0%} → 贡献 {points} 分</span></li>'
+        )
+    return (
+        f'{heading}{notice}'
+        f'<div class="track contribution-track" aria-hidden="true">{"".join(segments)}</div>'
+        f'<p class="max-contribution">{_largest_contribution(item)}</p>'
+        f'<details><summary>查看计算明细<span class="sr-only"> · {escape(item.pair)}</span></summary>'
+        f'<ul>{"".join(details)}</ul></details>'
+    )
+
+
 def render_batch_html(
     comparisons: List[PairComparison], narrative: Optional[BatchNarrative], created_at: str
 ) -> str:
-    lowest, highest = comparisons[0], comparisons[-1]
     sample_request = comparisons[0].assessment.request
-    risk_values = [item.risk_score for item in comparisons]
     cost_values = [_metric(item, "execution", "total_cost_pct") or 0 for item in comparisons]
     percentile_values = [
         percentile for item in comparisons
@@ -211,6 +447,11 @@ def render_batch_html(
     vol_bars = []
     volatility_notes = []
     matrix_rows = []
+    legend_keys = {part.key for item in comparisons for part in item.score_breakdown}
+    legend = "".join(
+        f'<li><span class="{key}" aria-hidden="true"></span>{label}</li>'
+        for key, label in SCORE_COMPONENT_LABELS.items() if key in legend_keys
+    )
     for item in comparisons:
         findings = findings_by_category(item.assessment)
         volatility = findings.get("volatility")
@@ -221,11 +462,7 @@ def render_batch_html(
         impact = _metric(item, "execution", "book_impact_pct")
         z_score = _metric(item, "volatility", "z_score")
         volume_z_score = _metric(item, "volatility", "volume_z_score")
-        score_bars.append(
-            f'<div class="chart-row"><span>{escape(item.pair)}</span>'
-            f'{_bar(item.risk_score, 100, min(risk_values), max(risk_values), "blue")}'
-            f'<strong>{item.risk_score:.1f}</strong></div>'
-        )
+        score_bars.append(f'<div class="score-row">{_html_contributions(item)}</div>')
         cost_bars.append(
             f'<div class="chart-row"><span>{escape(item.pair)}</span>'
             f'{_bar(cost or 0, cost_max or 1, min(cost_values), max(cost_values), "green")}'
@@ -249,9 +486,10 @@ def render_batch_html(
             level = finding.level if finding else RiskLevel.UNKNOWN
             cells.append(f'<td><span class="level {level.value}">{_LEVEL_ZH[level]}</span></td>')
         matrix_rows.append(f'<tr><th>{escape(item.pair)}</th>{"".join(cells)}</tr>')
+        rank, level = _rank_and_level(item)
         rows.append(
-            f'<tr><td>{item.rank}</td><th>{escape(item.pair)}</th><td>{item.risk_score:.1f}</td>'
-            f'<td>{_LEVEL_ZH[item.assessment.overall_level]}</td><td>{_fmt(cost, "%")}</td>'
+            f'<tr><td>{rank}</td><th>{escape(item.pair)}</th><td>{item.risk_score:.2f}</td>'
+            f'<td>{level}</td><td>{_fmt(cost, "%")}</td>'
             f'<td>{_fmt(impact, "%")}</td><td>{_fmt(rv24, "%", "不可用")}</td>'
             f'<td>{_fmt(percentile, "", "不可用")}</td>'
             f'<td>{volatility.metrics.get("history_days", "不可用") if volatility else "不可用"}</td>'
@@ -261,21 +499,49 @@ def render_batch_html(
             f'<td>{item.assessment.gate.status.value}</td>'
             f'<td>{item.assessment.gate.confidence:.0%}</td></tr>'
         )
-    summary = narrative.executive_summary if narrative else (
-        f"{lowest.pair}相对风险最低，{highest.pair}相对风险最高。"
-    )
+    overview = batch_score_summary(comparisons)
+    summary = overview
+    if narrative and narrative.used_llm and any(
+        is_rankable(item.assessment) for item in comparisons
+    ):
+        summary = narrative.executive_summary
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>多交易对风险比较报告</title><style>
-:root{{--bg:#f7f8fa;--panel:#fff;--text:#18202a;--muted:#647184;--line:#dfe4ea;--blue-light:#bfdbfe;--blue-deep:#1d4ed8;--green-light:#bbf7d0;--green-deep:#15803d;--orange-light:#fed7aa;--orange-deep:#c2410c;--green:#16a34a;--red:#dc2626;--orange:#f59e0b}}
-@media(prefers-color-scheme:dark){{:root{{--bg:#101318;--panel:#181d24;--text:#edf2f7;--muted:#9aa7b7;--line:#303844;--blue-light:#93c5fd;--blue-deep:#1e40af;--green-light:#86efac;--green-deep:#166534;--orange-light:#fdba74;--orange-deep:#9a3412;--green:#4ade80;--red:#f87171;--orange:#fbbf24}}}}
-*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,sans-serif}}main{{max-width:1180px;margin:auto;padding:28px}}h1,h2{{margin:0 0 10px;font-weight:600}}h2{{font-size:18px;margin-top:28px}}p{{margin:4px 0;color:var(--muted)}}.cards{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}}.card{{background:var(--panel);padding:16px;border-radius:12px}}.label{{color:var(--muted)}}.value{{font-size:24px;font-weight:600}}.charts{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}.panel{{background:var(--panel);padding:16px;border-radius:12px}}.chart-row{{display:grid;grid-template-columns:76px 1fr 62px;gap:8px;align-items:center;margin:9px 0;font-variant-numeric:tabular-nums}}.chart-row strong{{text-align:right;font-weight:500}}.track{{height:10px;background:color-mix(in srgb,var(--muted) 18%,transparent);border-radius:99px;overflow:hidden}}.bar{{display:block;height:100%;border-radius:99px}}.bar.blue{{background:color-mix(in srgb,var(--blue-deep) var(--shade),var(--blue-light))}}.bar.green{{background:color-mix(in srgb,var(--green-deep) var(--shade),var(--green-light))}}.bar.orange{{background:color-mix(in srgb,var(--orange-deep) var(--shade),var(--orange-light))}}.scale{{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--muted);font-size:12px;margin:-4px 0 10px}}.scale-key{{width:72px;height:8px;border-radius:99px}}.scale-key.blue{{background:linear-gradient(90deg,var(--blue-light),var(--blue-deep))}}.scale-key.green{{background:linear-gradient(90deg,var(--green-light),var(--green-deep))}}.scale-key.orange{{background:linear-gradient(90deg,var(--orange-light),var(--orange-deep))}}.table-wrap{{overflow:auto;background:var(--panel);border-radius:12px}}table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}}th,td{{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}}th:nth-child(2),td:nth-child(2),th:first-child{{text-align:left}}thead th{{color:var(--muted);font-weight:500}}.matrix th,.matrix td{{text-align:center}}.matrix th:first-child{{text-align:left}}.level{{display:inline-block;min-width:42px;padding:3px 8px;border-radius:999px}}.low{{color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}}.medium{{color:var(--orange);background:color-mix(in srgb,var(--orange) 13%,transparent)}}.high{{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}}.unknown{{color:var(--muted);background:color-mix(in srgb,var(--muted) 13%,transparent)}}.note{{padding:14px 0;color:var(--muted)}}
-@media(max-width:850px){{.charts,.cards{{grid-template-columns:1fr}}main{{padding:16px}}}}
+:root{{--bg:#f7f8fa;--panel:#fff;--text:#18202a;--muted:#647184;--line:#dfe4ea;--blue-deep:#1d4ed8;--green-light:#bbf7d0;--green-deep:#15803d;--orange-light:#fed7aa;--orange-deep:#c2410c;--green:#16a34a;--red:#dc2626;--orange:#f59e0b}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#101318;--panel:#181d24;--text:#edf2f7;--muted:#9aa7b7;--line:#303844;--blue-deep:#1e40af;--green-light:#86efac;--green-deep:#166534;--orange-light:#fdba74;--orange-deep:#9a3412;--green:#4ade80;--red:#f87171;--orange:#fbbf24}}}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,sans-serif}}main{{max-width:1180px;margin:auto;padding:28px}}h1,h2{{margin:0 0 10px;font-weight:600}}h2{{font-size:18px;margin-top:28px}}p{{margin:4px 0;color:var(--muted)}}.charts{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}.panel{{background:var(--panel);padding:16px;border-radius:12px}}.chart-row{{display:grid;grid-template-columns:76px 1fr 62px;gap:8px;align-items:center;margin:9px 0;font-variant-numeric:tabular-nums}}.chart-row strong{{text-align:right;font-weight:500}}.track{{height:10px;background:color-mix(in srgb,var(--muted) 18%,transparent);border-radius:99px;overflow:hidden}}.bar{{display:block;height:100%;border-radius:99px}}.bar.green{{background:color-mix(in srgb,var(--green-deep) var(--shade),var(--green-light))}}.bar.orange{{background:color-mix(in srgb,var(--orange-deep) var(--shade),var(--orange-light))}}.scale{{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--muted);font-size:12px;margin:-4px 0 10px}}.scale-key{{width:72px;height:8px;border-radius:99px}}.scale-key.green{{background:linear-gradient(90deg,var(--green-light),var(--green-deep))}}.scale-key.orange{{background:linear-gradient(90deg,var(--orange-light),var(--orange-deep))}}.table-wrap{{overflow:auto;background:var(--panel);border-radius:12px}}table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}}th,td{{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}}th:nth-child(2),td:nth-child(2),th:first-child{{text-align:left}}thead th{{color:var(--muted);font-weight:500}}.matrix th,.matrix td{{text-align:center}}.matrix th:first-child{{text-align:left}}.level{{display:inline-block;min-width:42px;padding:3px 8px;border-radius:999px}}.low{{color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}}.medium{{color:var(--orange);background:color-mix(in srgb,var(--orange) 13%,transparent)}}.high{{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}}.unknown{{color:var(--muted);background:color-mix(in srgb,var(--muted) 13%,transparent)}}.note{{padding:14px 0;color:var(--muted)}}
+.batch-summary{{margin:12px 0 20px;color:var(--text)}}
+.contribution-panel{{margin-bottom:16px}}
+.contribution-panel h2{{margin-top:0}}
+.contribution-legend{{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;list-style:none}}
+.contribution-legend li{{display:flex;align-items:center;gap:6px}}
+.contribution-legend span{{width:10px;height:10px;border-radius:2px}}
+.contribution-track{{display:flex;height:14px}}
+.contribution-track span{{height:100%;flex-shrink:0}}
+.execution{{background:#2563eb}}.volatility{{background:#ea580c}}
+.settlement{{background:#9333ea}}.evidence{{background:#0d9488}}
+.score-row{{padding:12px 0;border-top:1px solid var(--line)}}
+.score-heading,.score-scale{{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}}
+.score-heading{{margin-bottom:6px}}
+.score-scale{{font-size:12px;color:var(--muted)}}
+.max-contribution{{text-align:right}}
+.quality-status{{margin-bottom:8px}}.quality-status.fail{{color:var(--red);font-weight:600}}
+.score-row details summary{{cursor:pointer;width:fit-content}}
+.score-row details summary:focus-visible{{outline:2px solid var(--blue-deep);outline-offset:3px}}
+.score-row details ul{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:12px;list-style:none}}
+.score-row details li{{padding:12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}}
+.sr-only{{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:850px){{.charts,.score-row details ul{{grid-template-columns:1fr}}main{{padding:16px}}}}
 </style></head><body><main>
 <h1>多交易对风险比较报告</h1><p>生成时间 {escape(created_at)} · {escape(sample_request.venue.value)} · {sample_request.side.value} · 每个交易对 {sample_request.amount:g} {escape(sample_request.amount_unit)} · 手续费 {sample_request.trading_fee_pct if sample_request.trading_fee_pct is not None else '平台估算'}%</p>
-<div class="cards"><div class="card"><div class="label">相对风险最低</div><div class="value">{escape(lowest.pair)}</div><p>{lowest.risk_score:.1f}/100</p></div><div class="card"><div class="label">相对风险最高</div><div class="value">{escape(highest.pair)}</div><p>{highest.risk_score:.1f}/100</p></div><div class="card"><div class="label">Agent总结</div><p>{escape(summary)}</p></div></div>
-<div class="charts"><section class="panel"><h2>综合风险分数</h2><div class="scale"><span>较低</span><span class="scale-key blue"></span><span>较高</span></div>{''.join(score_bars)}</section><section class="panel"><h2>预计综合成本</h2><div class="scale"><span>较低</span><span class="scale-key green"></span><span>较高</span></div>{''.join(cost_bars)}</section><section class="panel"><h2>24h波动历史分位</h2><div class="scale"><span>较低</span><span class="scale-key orange"></span><span>较高</span></div>{''.join(vol_bars)}{''.join(volatility_notes)}</section></div>
+<p class="batch-summary">{escape(summary)}</p>
+<section class="panel contribution-panel"><h2>综合风险分与贡献</h2>
+<p>{_ROUNDING_NOTE}</p>
+<ul class="contribution-legend">{legend}</ul><div class="score-scale"><span>0 分</span><span>100 分</span></div>
+{''.join(score_bars)}</section>
+<div class="charts"><section class="panel"><h2>预计综合成本</h2><div class="scale"><span>较低</span><span class="scale-key green"></span><span>较高</span></div>{''.join(cost_bars)}</section><section class="panel"><h2>24h波动历史分位</h2><div class="scale"><span>较低</span><span class="scale-key orange"></span><span>较高</span></div>{''.join(vol_bars)}{''.join(volatility_notes)}</section></div>
 <h2>四类风险矩阵</h2><div class="table-wrap"><table class="matrix"><thead><tr><th>交易对</th><th>成交</th><th>波动</th><th>结算</th><th>证据</th></tr></thead><tbody>{''.join(matrix_rows)}</tbody></table></div>
-<h2>完整数值</h2><div class="table-wrap"><table><thead><tr><th>排名</th><th>交易对</th><th>分数</th><th>总体</th><th>成本</th><th>冲击</th><th>24h波动</th><th>历史分位</th><th>历史样本天数</th><th>24h回撤</th><th>波动 z-score</th><th>成交量 log z-score</th><th>闸门</th><th>置信度</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<h2>完整数值</h2><div class="table-wrap"><table><thead><tr><th>排名</th><th>交易对</th><th>综合比较分</th><th>总体风险等级</th><th>成本</th><th>冲击</th><th>24h波动</th><th>历史分位</th><th>历史样本天数</th><th>24h回撤</th><th>波动 z-score</th><th>成交量 log z-score</th><th>闸门</th><th>置信度</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 <p class="note">分数仅用于同一批次、同金额、同方向和同场所的横向比较。非BTC资产未使用BTC mempool替代其原生链结算数据；默认不涉及链上转账。</p>
 </main></body></html>"""

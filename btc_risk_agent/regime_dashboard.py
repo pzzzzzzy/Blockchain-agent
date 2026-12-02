@@ -7,6 +7,9 @@ from html import escape
 from string import Template
 from typing import Any
 
+from .models import ScoreContribution
+from .portfolio import SCORE_COMPONENT_LABELS, score_contribution_reason
+
 
 _REGIME_ZH = {
     "normal": "正常",
@@ -24,6 +27,65 @@ def _fmt(value: Any, digits: int = 3, suffix: str = "") -> str:
 
 def _signal_text(signals: list[str]) -> str:
     return "、".join(signals) if signals else "未触发"
+
+
+def _risk_contribution_table(rows: list[dict[str, Any]]) -> str:
+    comparisons = [row for row in rows if row.get("comparison") is not None]
+    if not comparisons:
+        return '<div class="panel empty">此快照没有风险贡献度。重新生成实时看板后可查看评分拆解。</div>'
+
+    keys = ("execution", "volatility", "evidence")
+    ranked = sorted(
+        comparisons,
+        key=lambda row: (
+            row["comparison"]["risk_score"] is None,
+            row["comparison"]["risk_score"] or 0,
+            row["pair"],
+        ),
+    )
+    table_rows = []
+    for rank, row in enumerate(ranked, 1):
+        comparison = row["comparison"]
+        score = comparison["risk_score"]
+        row_start = f'<tr data-regime="{escape(row["market_regime"])}">'
+        pair = f'<th scope="row">{escape(row["pair"])}</th>'
+        if score is None:
+            table_rows.append(
+                f'{row_start}<td>—</td>{pair}<td colspan="4" class="muted">'
+                '证据不足，未参与排名</td></tr>'
+            )
+            continue
+
+        parts = {
+            part.key: part
+            for part in map(ScoreContribution.model_validate, comparison["score_breakdown"])
+        }
+        segments = "".join(
+            f'<span class="score-{key}" style="width:{parts[key].contribution_points:.2f}%"></span>'
+            for key in keys
+        )
+        cells = []
+        for key in keys:
+            part = parts[key]
+            cells.append(
+                '<td><details><summary>'
+                f'<span class="score-key score-{key}"></span>{part.contribution_points:.2f}'
+                '</summary><div class="score-detail muted">'
+                f'子分 {part.component_score:.2f} × 权重 {part.weight:.0%}<br>'
+                f'{escape(score_contribution_reason(part))}</div></details></td>'
+            )
+        table_rows.append(
+            f'{row_start}<td>{rank}</td>{pair}<td><strong>{score:.2f}</strong>'
+            f'<div class="score-track" aria-hidden="true">{segments}</div></td>'
+            f'{"".join(cells)}</tr>'
+        )
+
+    headers = "".join(f'<th scope="col">{SCORE_COMPONENT_LABELS[key]}</th>' for key in keys)
+    return (
+        '<div class="panel table-wrap"><table class="score-table"><thead><tr>'
+        '<th scope="col">排名</th><th scope="col">交易对</th><th scope="col">综合分 / 100</th>'
+        f'{headers}</tr></thead><tbody>{"".join(table_rows)}</tbody></table></div>'
+    )
 
 
 def _safe_json(value: Any) -> str:
@@ -149,7 +211,7 @@ def _sensitivity_summary(sensitivity: dict[str, Any]) -> tuple[str, dict[int, di
 
 
 def render_market_regime_dashboard(snapshot: dict[str, Any]) -> str:
-    """Render V1 live evidence and V2 source-backed baseline experiments."""
+    """Render live regime and score evidence alongside historical baseline experiments."""
     live = snapshot["live_snapshot"]
     rows = live["results"]
     history = snapshot["historical_replay"]
@@ -247,6 +309,12 @@ def render_market_regime_dashboard(snapshot: dict[str, Any]) -> str:
         for key in _REGIME_ZH
     }
     embedded = _safe_json(snapshot)
+    risk_contribution_section = (
+        '<section class="section" id="risk-contributions"><div class="section-head"><div>'
+        '<h2>风险贡献度</h2><p>按同一批次综合分由低到高排列。'
+        '展开各项可查看子分、权重和计分依据。</p></div></div>'
+        f'{_risk_contribution_table(rows)}</section>'
+    )
 
     template = Template(r'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Regime Monitor V2</title>
@@ -255,10 +323,16 @@ def render_market_regime_dashboard(snapshot: dict[str, Any]) -> str:
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,Segoe UI,system-ui,sans-serif}main{max-width:1480px;margin:auto;padding:30px}h1,h2,h3,p{margin-top:0}h1{font-size:32px;margin-bottom:5px}h2{font-size:21px;margin-bottom:5px}h3{font-size:17px;margin-bottom:5px}.sub,.muted{color:var(--muted)}.section{margin:27px 0}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:12px}.section-head p{color:var(--muted);margin:0}.section-number{font-size:12px;color:var(--blue);font-weight:800;letter-spacing:.09em;text-transform:uppercase}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.metric-card,.panel,.window-card,.source{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.metric-card{padding:17px}.metric-card span,.metric-card small,.window-card span{display:block;color:var(--muted)}.metric-card strong{display:block;font-size:28px;line-height:1.2;margin:6px 0}.distribution{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--gray-bg);margin-top:13px}.distribution span{display:block}.distribution .normal{background:var(--green)}.distribution .flash_crash{background:var(--red)}.distribution .thin_execution_liquidity{background:var(--orange)}.distribution .unknown{background:var(--gray)}.panel{overflow:hidden}.filters,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,select{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 12px;border-radius:9px;cursor:pointer;font:inherit}button.round{border-radius:999px}button.active{background:var(--navy);color:#fff;border-color:var(--navy)}button:focus-visible,select:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,.left{text-align:left}thead th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#f8fafc}tbody tr:hover{background:#f8fbff}.status,.quality,.pill,.evidence,.default-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-weight:700;font-size:12px}.status.normal,.quality.pass,.pill.yes{color:var(--green);background:var(--green-bg)}.status.thin_execution_liquidity,.quality.degraded{color:var(--orange);background:var(--orange-bg)}.status.flash_crash,.evidence.historical{color:var(--red);background:var(--red-bg)}.status.unknown,.quality.fail,.pill.no{color:var(--gray);background:var(--gray-bg)}.evidence.research,.default-badge{color:var(--purple);background:var(--purple-bg)}.reason{white-space:normal;min-width:320px;max-width:480px}.reason small{display:block;color:var(--muted);margin-top:4px}.baseline-shell{display:grid;grid-template-columns:1.05fr 1.45fr;gap:14px}.selector-panel{padding:18px}.selector-panel .controls{margin-bottom:18px}.historical-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.historical-summary .metric-card{box-shadow:none}.historical-summary strong{font-size:25px}.comparison-chart{padding:18px}.bar-row{display:grid;grid-template-columns:90px 1fr 72px;align-items:center;gap:10px;margin:13px 0}.bar-track,.track,.coverage-track{height:10px;background:var(--gray-bg);border-radius:99px;overflow:hidden}.bar-track span,.track span,.coverage-track span{display:block;height:100%;border-radius:inherit;background:var(--blue)}.bar-row.adjusted .bar-track span{background:var(--purple)}.detail-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:13px}.detail{padding:11px;border:1px solid var(--line);border-radius:10px;background:#fafcff}.detail span,.detail small{display:block;color:var(--muted);font-size:12px}.detail strong{font-size:17px}.decision{margin-top:13px;padding:12px;border-left:4px solid var(--purple);background:var(--purple-bg);border-radius:8px}.sensitivity-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sensitivity-panel,.coverage-panel{padding:18px}.sensitivity-row{display:grid;grid-template-columns:160px 1fr 55px;gap:12px;align-items:center;margin:16px 0}.sensitivity-row small{display:block;color:var(--muted)}.sensitivity-row .track span{background:var(--purple)}.default-badge{margin-left:7px;padding:2px 6px}.coverage-row{display:grid;grid-template-columns:80px 1fr 80px 76px;gap:10px;align-items:center;margin:14px 0}.coverage-track span{background:var(--green)}.coverage-row small{color:var(--muted);text-align:right}.validation-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}.validation-kpis .metric-card{box-shadow:none}.validation-kpis strong{font-size:25px}.compact-event,.counterexample{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:12px;align-items:center;padding:17px}.compact-event>div:not(:first-child),.counterexample>div:not(:first-child){border-left:1px solid var(--line);padding-left:15px}.compact-event span:not(.evidence),.counterexample span:not(.evidence){display:block;color:var(--muted)}.compact-event strong,.counterexample strong{font-size:21px}.window-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.window-card{padding:16px}.window-card strong{display:block;font-size:18px;margin:5px 0}.window-card p{color:var(--muted);margin:0}.guardrail{margin:0;padding:12px 15px;border-left:4px solid var(--orange);background:var(--orange-bg);color:#704509}.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.source{padding:15px}.source p{color:var(--muted);margin-bottom:5px}.footer-note{color:var(--muted);font-size:12px;margin:18px 0}.empty{padding:24px;color:var(--muted)}a{color:var(--blue)}
 @media(max-width:1150px){.kpis{grid-template-columns:repeat(3,1fr)}.baseline-shell,.sensitivity-layout{grid-template-columns:1fr}.detail-grid{grid-template-columns:repeat(3,1fr)}.validation-kpis{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){main{padding:16px}.kpis,.historical-summary,.detail-grid,.validation-kpis,.window-grid,.sources{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.compact-event,.counterexample{grid-template-columns:1fr}.compact-event>div:not(:first-child),.counterexample>div:not(:first-child){border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.coverage-row{grid-template-columns:70px 1fr 70px}.coverage-row small{grid-column:2/4;text-align:left}h1{font-size:26px}}
+.score-table{min-width:650px}.score-table summary{cursor:pointer;font-variant-numeric:tabular-nums}
+.score-key{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 5px 0 2px}
+.score-detail{white-space:normal;max-width:190px;margin:4px auto 0;font-size:12px}
+.score-track{display:flex;width:104px;height:6px;margin:5px auto 0;border-radius:99px;overflow:hidden;background:var(--line)}
+.score-execution{background:var(--blue)}.score-volatility{background:var(--orange)}.score-evidence{background:var(--gray)}
 </style></head><body><main>
 <header><div class="section-number">Independent experiment dashboard</div><h1>Market Regime Monitor V2</h1><p class="sub">实时状态识别与真实历史动态基线分层展示 · 生成时间 $generated_at</p></header>
 <section class="section"><div class="section-head"><div><div class="section-number">01 / Live market regime</div><h2>实时市场快照</h2><p>$venue · 买入 · 每个交易对 $$$amount · $evaluated_at</p></div></div><div class="kpis"><div class="metric-card"><span>已评估交易对</span><strong>$total</strong><small>同金额、同方向、同场所</small></div><div class="metric-card"><span>正常</span><strong>$normal_count</strong><small>未触发异常规则</small></div><div class="metric-card"><span>闪崩</span><strong>$flash_count</strong><small>实时联合信号</small></div><div class="metric-card"><span>执行流动性不足</span><strong>$thin_count</strong><small>针对指定交易金额</small></div><div class="metric-card"><span>未知</span><strong>$unknown_count</strong><small>关键数据不可用</small></div></div><div class="distribution" aria-label="实时状态分布"><span class="normal" style="width:$normal_width%"></span><span class="flash_crash" style="width:$flash_width%"></span><span class="thin_execution_liquidity" style="width:$thin_width%"></span><span class="unknown" style="width:$unknown_width%"></span></div></section>
 <section class="section"><div class="section-head"><div><h2>多资产实时结果</h2><p>执行流动性依赖本次模拟金额；不实际下单。</p></div><div class="filters" aria-label="状态筛选"><button class="round active" data-filter="all">全部</button><button class="round" data-filter="normal">正常</button><button class="round" data-filter="flash_crash">闪崩</button><button class="round" data-filter="thin_execution_liquidity">流动性不足</button><button class="round" data-filter="unknown">未知</button></div></div><div class="panel table-wrap"><table><thead><tr><th>交易对</th><th>状态</th><th>数据质量</th><th>置信度</th><th>金额</th><th>覆盖率</th><th>价格冲击</th><th>波动 z-score</th><th>5m收益率</th><th>触发原因</th></tr></thead><tbody>$live_rows</tbody></table></div></section>
+$risk_contribution_section
 <section class="section"><div class="section-head"><div><h2>实时 Regime-Aware Baseline</h2><p>实时状态全部正常时不会正式应用 EWMA；过期或断档历史会显示质量警告。</p></div></div><div class="panel table-wrap"><table><thead><tr><th>交易对</th><th>状态</th><th>Raw均值</th><th>Raw标准差</th><th>Raw z</th><th>Adjusted均值</th><th>Adjusted标准差</th><th>Adjusted z</th><th>方法</th><th>样本/有效样本</th><th>应用</th><th>原因与质量</th></tr></thead><tbody>$live_baseline_rows</tbody></table></div></section>
 <section class="section"><div class="section-head"><div><div class="section-number">02 / Historical regime-aware baseline</div><h2>真实历史动态基线</h2><p>资产、事件与半衰期均来自 V2.4 JSON；参数切换不会改变正式默认30天。</p></div><div class="controls"><label>资产 <select id="asset-select">$asset_options</select></label><label>事件 <select id="event-select"></select></label><div aria-label="半衰期"><button class="half-life" data-half-life="14">14天</button><button class="half-life active" data-half-life="30">30天</button><button class="half-life" data-half-life="60">60天</button></div></div></div><div class="baseline-shell"><div class="panel selector-panel"><span id="historical-evidence" class="evidence historical">真实历史闪崩信号</span><h3 id="historical-title">—</h3><p id="historical-subtitle" class="muted">—</p><div class="historical-summary"><div class="metric-card"><span>Market regime</span><strong id="historical-regime">—</strong><small id="historical-sample-type">—</small></div><div class="metric-card"><span>Raw z-score</span><strong id="raw-z">—</strong><small>原始等权基线</small></div><div class="metric-card"><span>Adjusted z-score</span><strong id="adjusted-z">—</strong><small id="adjusted-method">—</small></div></div><div id="historical-decision" class="decision">—</div></div><div class="panel comparison-chart"><h3>Raw 与 Adjusted 对比</h3><p class="muted">同一资产、事件和历史数据窗口。</p><div class="bar-row"><span>Raw</span><div class="bar-track"><span id="raw-bar"></span></div><b id="raw-bar-value">—</b></div><div class="bar-row adjusted"><span>Adjusted</span><div class="bar-track"><span id="adjusted-bar"></span></div><b id="adjusted-bar-value">—</b></div><div class="detail-grid"><div class="detail"><span>Raw均值</span><strong id="raw-mean">—</strong></div><div class="detail"><span>Raw标准差</span><strong id="raw-std">—</strong></div><div class="detail"><span>历史样本</span><strong id="raw-samples">—</strong></div><div class="detail"><span>Adjusted均值</span><strong id="adjusted-mean">—</strong></div><div class="detail"><span>Adjusted标准差</span><strong id="adjusted-std">—</strong></div><div class="detail"><span>有效样本</span><strong id="effective-samples">—</strong></div></div></div></div></section>
 <section class="section"><div class="section-head"><div><h2>同一 BTC 事件的不同历史窗口</h2><p>V2.3 与 V2.4 使用不同窗口，因此 z-score 不应直接视为重复计算错误。</p></div></div><div class="window-grid">$window_comparison</div></section>
@@ -279,6 +353,7 @@ const reviewed=JSON.parse(document.getElementById('reviewed-data').textContent);
         normal_width=f'{widths["normal"]:.2f}', flash_width=f'{widths["flash_crash"]:.2f}',
         thin_width=f'{widths["thin_execution_liquidity"]:.2f}', unknown_width=f'{widths["unknown"]:.2f}',
         live_rows="".join(live_rows), live_baseline_rows=_live_baseline_rows(rows),
+        risk_contribution_section=risk_contribution_section,
         asset_options=asset_options, window_comparison=window_comparison, replay_html=replay_html,
         asset_count=len(available_assets), flash_samples=flash_samples, rapid_samples=rapid_samples,
         normal_samples=normal_samples, tests_passed=tests_passed, sensitivity_rows=sensitivity_html,

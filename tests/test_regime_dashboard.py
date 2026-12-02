@@ -1,4 +1,25 @@
+import asyncio
+from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock
+
+import httpx
+
+from btc_risk_agent.clients import DataSourceError, MarketDataClient
+from btc_risk_agent.history import HistoryStore, LEGACY_KRAKEN_ARCHIVE_SOURCE
+from btc_risk_agent.models import (
+    AssessmentRequest,
+    BatchAssessmentRequest,
+    BookLevel,
+    Candle,
+    CandleSeries,
+    MarketQuote,
+    OrderBookSnapshot,
+    QuoteTimestampType,
+)
 from btc_risk_agent.regime_dashboard import render_market_regime_dashboard
+from btc_risk_agent.regime_live import assess_live_regime
+from btc_risk_agent.service import RiskAssessmentService
+from scripts.live_regime_dashboard import attach_live_baselines
 
 
 def test_dashboard_separates_live_and_historical_evidence():
@@ -54,6 +75,7 @@ def test_dashboard_separates_live_and_historical_evidence():
     assert "不代表完整市场状态分类" in html
     assert "BTC-USD" in html
     assert "-3.113%" in html
+    assert "此快照没有风险贡献度" in html
 
 
 def test_dashboard_escapes_live_signal_text():
@@ -171,3 +193,96 @@ def test_dashboard_renders_v2_baseline_controls_and_counterexample():
     assert "SOL 急跌反例" in html
     assert "stale_history" in html
     assert "Research-only" in html
+
+
+def test_live_dashboard_scores_match_batch_report(monkeypatch, tmp_path):
+    now = datetime(2026, 12, 2, 12, tzinfo=timezone.utc)
+    pairs = ["ETH-USD", "SOL-USD", "BTC-USD"]
+    db_path = tmp_path / "history.db"
+    history = HistoryStore(str(db_path))
+    history.upsert_many(
+        ("kraken", "BTC-USD", now.date() - timedelta(days=day), "rv_24h_pct", day / 100, "kraken")
+        for day in range(1, 61)
+    )
+    history.upsert(
+        "kraken", "BTC-USD", now.date() - timedelta(days=61),
+        "rv_24h_pct", 99, LEGACY_KRAKEN_ARCHIVE_SOURCE,
+    )
+    candles = [
+        Candle(timestamp=now - timedelta(minutes=5 * index), open=100, high=100,
+               low=100, close=100, volume=1)
+        for index in range(289, 0, -1)
+    ]
+
+    async def fetch_bundle(self, venue, pair):
+        if pair == "SOL-USD":
+            raise DataSourceError("order book unavailable")
+        book = OrderBookSnapshot(
+            source="kraken", pair=pair, source_time=now, fetched_at=now,
+            bids=[BookLevel(price=99.9, quantity=1000)],
+            asks=[BookLevel(price=100.1, quantity=1000)],
+        )
+        return book, CandleSeries(
+            source="kraken", pair=pair, fetched_at=now, interval_seconds=300, candles=candles,
+        )
+
+    async def fetch_reference(self, venue, pair):
+        return MarketQuote(
+            price=100, source="coinbase", timestamp=now,
+            timestamp_type=QuoteTimestampType.LOCAL_RECEIPT,
+        )
+
+    monkeypatch.setattr(MarketDataClient, "fetch_market_bundle", fetch_bundle)
+    monkeypatch.setattr(MarketDataClient, "cross_source_quote", fetch_reference)
+    monkeypatch.setattr("btc_risk_agent.regime_live.utcnow", lambda: now)
+    monkeypatch.setattr("btc_risk_agent.service.utcnow", lambda: now)
+    trade = {"venue": "kraken", "side": "buy", "trading_fee_pct": 0.4, "max_total_cost_pct": 0.8}
+
+    async def assess():
+        async with httpx.AsyncClient() as client:
+            rows = [
+                await assess_live_regime(
+                    client, AssessmentRequest(pair=pair, amount=10_000, **trade), history
+                )
+                for pair in pairs
+            ]
+            service = RiskAssessmentService(client, history)
+            service.narrator.explain_portfolio = AsyncMock(return_value=None)
+            batch = await service.assess_batch(
+                BatchAssessmentRequest(pairs=pairs, amount_per_pair=10_000, **trade)
+            )
+            return rows, {item.pair: item for item in batch.comparisons}
+
+    rows, batch = asyncio.run(assess())
+    for row in rows:
+        comparison = row["comparison"]
+        expected = batch[row["pair"]]
+        if expected.rank is None:
+            assert comparison == {"risk_score": None, "score_breakdown": []}
+        else:
+            assert comparison["risk_score"] == expected.risk_score
+            assert comparison["score_breakdown"] == [
+                part.model_dump(mode="json") for part in expected.score_breakdown
+            ]
+            total_points = sum(part["contribution_points"] for part in comparison["score_breakdown"])
+            assert round(total_points, 2) == expected.risk_score
+
+    attach_live_baselines(rows, db_path, "kraken")
+    btc = next(row for row in rows if row["pair"] == "BTC-USD")
+    assert btc["regime_aware_baseline"]["raw_baseline"]["sample_count"] == btc["history_days"] == 60
+
+    snapshot = {
+        "generated_at_utc": now.isoformat(),
+        "live_snapshot": {
+            "venue": "kraken", "evaluated_at_utc": now.isoformat(),
+            "request": {"amount_usd": 10_000}, "results": rows,
+        },
+        "historical_replay": {"matches": []},
+    }
+    html = render_market_regime_dashboard(snapshot)
+    contributions = html.split('id="risk-contributions"', 1)[1].split("</section>", 1)[0]
+    assert contributions.index("BTC-USD") < contributions.index("ETH-USD") < contributions.index("SOL-USD")
+    assert '<td>1</td><th scope="row">BTC-USD</th>' in contributions
+    assert '<td>—</td><th scope="row">SOL-USD</th>' in contributions
+    assert "权重 45%" in contributions
+    assert "保守计分 · 有效历史样本不足" in contributions

@@ -8,8 +8,10 @@ import httpx
 
 from .analytics import relative_anomaly, simulate_execution, volatility_metrics
 from .clients import MarketDataClient
+from .engine import evidence_finding, execution_finding, overall_decision, volatility_finding
 from .history import HistoryStore
 from .models import AssessmentRequest, GateStatus, utcnow
+from .portfolio import is_score_rankable, score_findings
 from .quality import assess_quality
 from .regime import RegimeInputs, detect_market_regime, five_minute_return_pct
 
@@ -17,7 +19,7 @@ from .regime import RegimeInputs, detect_market_regime, five_minute_return_pct
 async def assess_live_regime(
     client: httpx.AsyncClient, request: AssessmentRequest, history: HistoryStore
 ) -> Dict[str, Any]:
-    """Assess one pair without writing history or changing its portfolio score."""
+    """Assess market regime and score a spot trade from the same market snapshot."""
     market = MarketDataClient(client)
     created_at = utcnow()
     try:
@@ -68,6 +70,21 @@ async def assess_live_regime(
                 critical_data_available=critical_data_available,
             )
         )
+        comparison = None
+        if not request.involves_onchain_transfer:
+            findings = [
+                execution_finding(request, execution, book.source_time, gate.confidence),
+                volatility_finding(request, volatility, rv_history, gate.confidence),
+                evidence_finding(gate, created_at),
+            ]
+            overall, _ = overall_decision(gate, findings)
+            comparison = {"risk_score": None, "score_breakdown": []}
+            if is_score_rankable(gate.status, overall):
+                score, breakdown = score_findings(request.max_total_cost_pct, gate, findings)
+                comparison = {
+                    "risk_score": score,
+                    "score_breakdown": [part.model_dump(mode="json") for part in breakdown],
+                }
         return {
             "pair": request.pair,
             "evaluated_at": created_at.isoformat(),
@@ -79,6 +96,7 @@ async def assess_live_regime(
             "data_quality": gate.status.value,
             "confidence": gate.confidence,
             "history_days": len(rv_history),
+            "comparison": comparison,
         }
     except Exception as exc:
         return {
@@ -92,4 +110,8 @@ async def assess_live_regime(
             "data_quality": GateStatus.FAIL.value,
             "confidence": 0.0,
             "history_days": 0,
+            "comparison": (
+                None if request.involves_onchain_transfer
+                else {"risk_score": None, "score_breakdown": []}
+            ),
         }

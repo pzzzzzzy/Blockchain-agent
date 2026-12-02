@@ -16,6 +16,7 @@ from .models import (
     RiskFinding,
     RiskLevel,
 )
+from .portfolio import batch_score_summary, is_rankable
 
 
 class _NarrativeDraft(BaseModel):
@@ -188,11 +189,16 @@ class LocalDeepSeekNarrator:
             }
 
     async def explain_portfolio(self, comparisons: List[PairComparison]) -> BatchNarrative:
-        lowest, highest = comparisons[0], comparisons[-1]
-        locked_prefix = (
-            f"本批次中{lowest.pair}相对风险最低（{lowest.risk_score:.1f}/100），"
-            f"{highest.pair}相对风险最高（{highest.risk_score:.1f}/100）。"
-        )
+        locked_prefix = batch_score_summary(comparisons)
+        eligible = [item for item in comparisons if is_rankable(item.assessment)]
+        if not eligible:
+            return BatchNarrative(
+                provider="deterministic-template",
+                model=self.model,
+                used_llm=False,
+                executive_summary=locked_prefix,
+                fallback_reason="所有交易对均未通过证据闸门",
+            )
         if self.provider in {"off", "disabled", "template"}:
             return BatchNarrative(
                 provider="deterministic-template",
@@ -209,7 +215,7 @@ class LocalDeepSeekNarrator:
                 "overall_level": item.assessment.overall_level.value,
                 "recommendation": item.assessment.recommendation,
             }
-            for item in comparisons
+            for item in eligible
         ]
         payload = {
             "model": self.model,
@@ -223,7 +229,7 @@ class LocalDeepSeekNarrator:
                 },
                 {
                     "role": "user",
-                    "content": "用两句话概括风险分布和执行注意事项，不得新增数字。\n"
+                    "content": "只针对所列交易对，用两句话概括风险分布和执行注意事项，不得新增数字。\n"
                     + json.dumps(facts, ensure_ascii=False, separators=(",", ":")),
                 },
             ],
