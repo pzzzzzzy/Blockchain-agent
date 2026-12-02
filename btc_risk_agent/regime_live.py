@@ -1,0 +1,95 @@
+"""Read-only bridge from live market data to the independent regime module."""
+
+import asyncio
+import math
+from typing import Any, Dict
+
+import httpx
+
+from .analytics import relative_anomaly, simulate_execution, volatility_metrics
+from .clients import MarketDataClient
+from .history import HistoryStore
+from .models import AssessmentRequest, GateStatus, utcnow
+from .quality import assess_quality
+from .regime import RegimeInputs, detect_market_regime, five_minute_return_pct
+
+
+async def assess_live_regime(
+    client: httpx.AsyncClient, request: AssessmentRequest, history: HistoryStore
+) -> Dict[str, Any]:
+    """Assess one pair without writing history or changing its portfolio score."""
+    market = MarketDataClient(client)
+    created_at = utcnow()
+    try:
+        bundle_result, quote_result = await asyncio.gather(
+            market.fetch_market_bundle(request.venue, request.pair),
+            market.cross_source_quote(request.venue, request.pair),
+            return_exceptions=True,
+        )
+        if isinstance(bundle_result, BaseException):
+            raise bundle_result
+        book, candles = bundle_result
+        reference_quote = None if isinstance(quote_result, BaseException) else quote_result
+
+        volatility = volatility_metrics(candles, created_at)
+        rv_history = [
+            value
+            for value in history.values(
+                request.venue.value, request.pair, "rv_24h_pct", 180, created_at.date()
+            )
+            if math.isfinite(value) and value >= 0
+        ]
+        execution = simulate_execution(request, book)
+        gate = assess_quality(
+            book=book,
+            volatility=volatility,
+            execution=execution,
+            reference_quote=reference_quote,
+            history_days=len(rv_history),
+            chain=None,
+            chain_required=False,
+            evaluated_at=utcnow(),
+        )
+        critical_checks = {"order_book_age", "candle_window_24h"}
+        critical_data_available = all(
+            check.status != GateStatus.FAIL
+            for check in gate.checks
+            if check.name in critical_checks
+        )
+        anomaly = relative_anomaly(volatility.metrics["rv_24h_pct"], rv_history)
+        regime = detect_market_regime(
+            RegimeInputs(
+                return_5min_pct=five_minute_return_pct(candles, created_at),
+                volatility_z_score=anomaly["z_score"],
+                coverage_ratio=execution.coverage_ratio,
+                spread_pct=execution.spread_pct,
+                book_impact_pct=execution.book_impact_pct,
+                data_quality=gate.status,
+                critical_data_available=critical_data_available,
+            )
+        )
+        return {
+            "pair": request.pair,
+            "evaluated_at": created_at.isoformat(),
+            "market_regime": regime.market_regime.value,
+            "triggered_signals": regime.triggered_signals,
+            "reason": regime.reason,
+            "key_metrics": regime.key_metrics,
+            "current_rv_24h_pct": volatility.metrics["rv_24h_pct"],
+            "data_quality": gate.status.value,
+            "confidence": gate.confidence,
+            "history_days": len(rv_history),
+        }
+    except Exception as exc:
+        return {
+            "pair": request.pair,
+            "evaluated_at": created_at.isoformat(),
+            "market_regime": "unknown",
+            "triggered_signals": ["market_data_unavailable"],
+            "reason": f"Live market data could not be assessed: {exc}",
+            "key_metrics": {},
+            "current_rv_24h_pct": None,
+            "data_quality": GateStatus.FAIL.value,
+            "confidence": 0.0,
+            "history_days": 0,
+        }

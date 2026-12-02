@@ -12,3 +12,4 @@ data/kraken/
 tools/ollama/
 models/ollama/
 models/deepseek-r1-1.5b/*.gguf
+outputs/history-cache/

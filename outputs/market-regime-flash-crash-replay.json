@@ -1,0 +1,73 @@
+{
+  "generated_at_utc": "2026-12-01T12:25:05.554853+00:00",
+  "pair": "BTC-USD",
+  "source": {
+    "provider": "Coinbase Exchange REST",
+    "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
+    "window_start_utc": "2021-10-30T00:00:00Z",
+    "window_end_utc": "2021-12-05T00:00:00Z",
+    "granularity_seconds": 300,
+    "kraken_quarters": null
+  },
+  "scope": "historical_price_and_volatility_signal_only",
+  "historical_order_book_available": false,
+  "thresholds": {
+    "return_5min_pct_lte": -3.0,
+    "volatility_z_score_gte": 2.0,
+    "minimum_prior_baseline_samples": 30
+  },
+  "method": {
+    "rv_window": "288 consecutive five-minute returns",
+    "baseline_window": "up to 180 daily RV observations strictly before the event date",
+    "look_ahead_bias_prevention": "event-day and future observations are excluded"
+  },
+  "candles_loaded": 10368,
+  "prior_only_daily_rv_observations": 36,
+  "rapid_decline_candidates": 2,
+  "full_signal_matches": 1,
+  "matches": [
+    {
+      "event_time_utc": "2021-12-04T05:25:00+00:00",
+      "previous_close_usd": 48867.03,
+      "current_close_usd": 47345.84,
+      "return_5min_pct": -3.112916827562474,
+      "rv_24h_pct": 6.82207409559073,
+      "volatility_z_score": 3.9560793779770433,
+      "prior_baseline_samples": 34,
+      "triggered_signals": [
+        "rapid_price_decline",
+        "abnormal_volatility"
+      ],
+      "result": "historical_flash_crash_price_signal"
+    }
+  ],
+  "all_rapid_decline_candidates": [
+    {
+      "event_time_utc": "2021-11-10T21:25:00+00:00",
+      "previous_close_usd": 65279.04,
+      "current_close_usd": 62991.92,
+      "return_5min_pct": -3.503605445178119,
+      "rv_24h_pct": 4.853290659909697,
+      "volatility_z_score": null,
+      "prior_baseline_samples": 10,
+      "triggered_signals": [
+        "rapid_price_decline"
+      ],
+      "result": "rapid_decline_only"
+    },
+    {
+      "event_time_utc": "2021-12-04T05:25:00+00:00",
+      "previous_close_usd": 48867.03,
+      "current_close_usd": 47345.84,
+      "return_5min_pct": -3.112916827562474,
+      "rv_24h_pct": 6.82207409559073,
+      "volatility_z_score": 3.9560793779770433,
+      "prior_baseline_samples": 34,
+      "triggered_signals": [
+        "rapid_price_decline",
+        "abnormal_volatility"
+      ],
+      "result": "historical_flash_crash_price_signal"
+    }
+  ]
+}

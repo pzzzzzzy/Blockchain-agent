@@ -1,0 +1,3000 @@
+{
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-02T02:58:58.121749+00:00",
+  "build_status": "complete",
+  "live_snapshot": {
+    "evidence_type": "real_time_market_observation_with_simulated_execution",
+    "venue": "kraken",
+    "source": "Kraken public order-book feed (WebSocket with REST fallback) and OHLC endpoint",
+    "evaluated_at_utc": "2026-12-02T02:58:58.121749+00:00",
+    "request": {
+      "side": "buy",
+      "amount_usd": 10000,
+      "trading_fee_pct": 0.4,
+      "maximum_total_cost_pct": 0.8
+    },
+    "results": [
+      {
+        "pair": "BTC-USD",
+        "evaluated_at": "2026-12-02T02:58:54.585863+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.36883849284038317,
+          "volatility_z_score": 1.1538998607397946,
+          "coverage_ratio": 488.72622402,
+          "spread_pct": 0.00016762759183443224,
+          "book_impact_pct": 0.0
+        },
+        "current_rv_24h_pct": 2.7321871711851227,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 1.8527876624280255,
+            "historical_std": 0.7621107677344651,
+            "z_score": 1.1538998607397946,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "ETH-USD",
+        "evaluated_at": "2026-12-02T02:58:54.585863+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.32424448033818043,
+          "volatility_z_score": 0.8018160644420903,
+          "coverage_ratio": 481.1495444239999,
+          "spread_pct": 0.013253491090041043,
+          "book_impact_pct": 0.0036775711977572547
+        },
+        "current_rv_24h_pct": 3.2753254799923597,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 2.4863032338830147,
+            "historical_std": 0.9840439486060344,
+            "z_score": 0.8018160644420903,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "SOL-USD",
+        "evaluated_at": "2026-12-02T02:58:54.585863+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.38636677245757023,
+          "volatility_z_score": 0.05644460269124728,
+          "coverage_ratio": 330.05118504750027,
+          "spread_pct": 0.013849456408823358,
+          "book_impact_pct": 0.0
+        },
+        "current_rv_24h_pct": 2.9362222890272167,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 2.8696072158999506,
+            "historical_std": 1.1801849946867629,
+            "z_score": 0.05644460269124728,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "XRP-USD",
+        "evaluated_at": "2026-12-02T02:58:54.585863+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.2883792662701902,
+          "volatility_z_score": -0.11844540341978865,
+          "coverage_ratio": 115.3571583344345,
+          "spread_pct": 0.0010592042198647915,
+          "book_impact_pct": 0.005669816637790817
+        },
+        "current_rv_24h_pct": 2.5997037354190766,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 2.790596168479127,
+            "historical_std": 1.6116491442348193,
+            "z_score": -0.11844540341978865,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "ADA-USD",
+        "evaluated_at": "2026-12-02T02:58:56.395231+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.1293713635470761,
+          "volatility_z_score": -0.26668565113980847,
+          "coverage_ratio": 22.9875567385546,
+          "spread_pct": 0.04959390742243461,
+          "book_impact_pct": 0.010653338567248786
+        },
+        "current_rv_24h_pct": 3.3107909624776584,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 3.7052672425951267,
+            "historical_std": 1.4791807449387908,
+            "z_score": -0.26668565113980847,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "DOGE-USD",
+        "evaluated_at": "2026-12-02T02:58:56.626762+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.2534520749797221,
+          "volatility_z_score": -0.05672691828304938,
+          "coverage_ratio": 144.10771524898288,
+          "spread_pct": 0.003233896683819476,
+          "book_impact_pct": 0.039764118142847
+        },
+        "current_rv_24h_pct": 2.981781208516349,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 3.059281654731196,
+            "historical_std": 1.3662022997291032,
+            "z_score": -0.05672691828304938,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "LTC-USD",
+        "evaluated_at": "2026-12-02T02:58:56.626762+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.1857010213556135,
+          "volatility_z_score": 0.244044190703673,
+          "coverage_ratio": 81.10421075900001,
+          "spread_pct": 0.04650081376424814,
+          "book_impact_pct": 0.009171106882123789
+        },
+        "current_rv_24h_pct": 2.883616780245596,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 2.59553241998812,
+            "historical_std": 1.180459815195021,
+            "z_score": 0.244044190703673,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "LINK-USD",
+        "evaluated_at": "2026-12-02T02:58:57.025155+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.33937916536208257,
+          "volatility_z_score": 0.24144922566647084,
+          "coverage_ratio": 44.11666627807201,
+          "spread_pct": 0.039919756803461694,
+          "book_impact_pct": 0.008804566809838908
+        },
+        "current_rv_24h_pct": 3.493820305885873,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 3.208417177500759,
+            "historical_std": 1.1820420115132597,
+            "z_score": 0.24144922566647084,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "AVAX-USD",
+        "evaluated_at": "2026-12-02T02:58:57.308238+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.16970070965751496,
+          "volatility_z_score": -0.39877488975535447,
+          "coverage_ratio": 92.99106347375002,
+          "spread_pct": 0.04638577502899286,
+          "book_impact_pct": 0.030209285028990507
+        },
+        "current_rv_24h_pct": 2.980495814389159,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 3.5651086979859117,
+            "historical_std": 1.4660223063578761,
+            "z_score": -0.39877488975535447,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      },
+      {
+        "pair": "DOT-USD",
+        "evaluated_at": "2026-12-02T02:58:57.588466+00:00",
+        "market_regime": "normal",
+        "triggered_signals": [
+          "degraded_data_quality"
+        ],
+        "reason": "No V1 market-regime rule was triggered.",
+        "key_metrics": {
+          "return_5min_pct": -0.3002552169343945,
+          "volatility_z_score": -0.3593427207113398,
+          "coverage_ratio": 36.837818762164986,
+          "spread_pct": 0.015050041387612158,
+          "book_impact_pct": 0.07343009371328421
+        },
+        "current_rv_24h_pct": 3.184874646614065,
+        "data_quality": "DEGRADED",
+        "confidence": 0.86,
+        "history_days": 180,
+        "regime_aware_baseline": {
+          "status": "available",
+          "market_regime": "normal",
+          "raw_baseline": {
+            "method": "equal_weight",
+            "historical_mean": 3.682996600757741,
+            "historical_std": 1.3862029907204312,
+            "z_score": -0.3593427207113398,
+            "sample_count": 180,
+            "effective_sample_size": 180.0,
+            "is_reliable": false
+          },
+          "adjusted_baseline": null,
+          "baseline_method": "equal_weight",
+          "adjustment_applied": false,
+          "adjustment_reason": "Normal conditions retain the original equal-weight baseline.",
+          "fallback_reason": null,
+          "history_quality": {
+            "input_samples": 180,
+            "eligible_samples": 180,
+            "invalid_samples": 0,
+            "excluded_same_or_future_samples": 0,
+            "duplicate_dates": [],
+            "latest_history_day": "2026-11-18",
+            "latest_age_days": 14,
+            "maximum_calendar_gap_days": 49,
+            "sample_count_sufficient": true,
+            "freshness_passed": false,
+            "continuity_passed": false,
+            "duplicates_passed": true,
+            "raw_baseline_reliable": false,
+            "warnings": [
+              "stale_history",
+              "history_gap_exceeds_limit"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "historical_replay": {
+    "generated_at_utc": "2026-12-01T12:25:05.554853+00:00",
+    "pair": "BTC-USD",
+    "source": {
+      "provider": "Coinbase Exchange REST",
+      "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
+      "window_start_utc": "2021-10-30T00:00:00Z",
+      "window_end_utc": "2021-12-05T00:00:00Z",
+      "granularity_seconds": 300,
+      "kraken_quarters": null
+    },
+    "scope": "historical_price_and_volatility_signal_only",
+    "historical_order_book_available": false,
+    "thresholds": {
+      "return_5min_pct_lte": -3.0,
+      "volatility_z_score_gte": 2.0,
+      "minimum_prior_baseline_samples": 30
+    },
+    "method": {
+      "rv_window": "288 consecutive five-minute returns",
+      "baseline_window": "up to 180 daily RV observations strictly before the event date",
+      "look_ahead_bias_prevention": "event-day and future observations are excluded"
+    },
+    "candles_loaded": 10368,
+    "prior_only_daily_rv_observations": 36,
+    "rapid_decline_candidates": 2,
+    "full_signal_matches": 1,
+    "matches": [
+      {
+        "event_time_utc": "2021-12-04T05:25:00+00:00",
+        "previous_close_usd": 48867.03,
+        "current_close_usd": 47345.84,
+        "return_5min_pct": -3.112916827562474,
+        "rv_24h_pct": 6.82207409559073,
+        "volatility_z_score": 3.9560793779770433,
+        "prior_baseline_samples": 34,
+        "triggered_signals": [
+          "rapid_price_decline",
+          "abnormal_volatility"
+        ],
+        "result": "historical_flash_crash_price_signal"
+      }
+    ],
+    "all_rapid_decline_candidates": [
+      {
+        "event_time_utc": "2021-11-10T21:25:00+00:00",
+        "previous_close_usd": 65279.04,
+        "current_close_usd": 62991.92,
+        "return_5min_pct": -3.503605445178119,
+        "rv_24h_pct": 4.853290659909697,
+        "volatility_z_score": null,
+        "prior_baseline_samples": 10,
+        "triggered_signals": [
+          "rapid_price_decline"
+        ],
+        "result": "rapid_decline_only"
+      },
+      {
+        "event_time_utc": "2021-12-04T05:25:00+00:00",
+        "previous_close_usd": 48867.03,
+        "current_close_usd": 47345.84,
+        "return_5min_pct": -3.112916827562474,
+        "rv_24h_pct": 6.82207409559073,
+        "volatility_z_score": 3.9560793779770433,
+        "prior_baseline_samples": 34,
+        "triggered_signals": [
+          "rapid_price_decline",
+          "abnormal_volatility"
+        ],
+        "result": "historical_flash_crash_price_signal"
+      }
+    ]
+  },
+  "historical_baseline_experiment": {
+    "scope": "historical_price_and_volatility_signal_with_regime_aware_baseline",
+    "historical_order_book_available": false,
+    "cache": {
+      "path": "outputs\\history-cache\\coinbase-btc-usd-20211030-20211205-5m.json",
+      "points_sha256": "6ab82205310d7a4815bc658de89902480a0bd5238e0a2143791dce206d4bfc50",
+      "window": {
+        "start_utc": "2021-10-30T00:00:00Z",
+        "end_utc": "2021-12-05T00:00:00Z",
+        "granularity_seconds": 300
+      },
+      "coverage": {
+        "expected_candles": 10368,
+        "input_candles": 10368,
+        "unique_valid_candles": 10368,
+        "duplicate_timestamps": 0,
+        "invalid_candles": 0,
+        "unexpected_timestamps": 0,
+        "missing_candles": 0,
+        "first_missing_utc": null,
+        "last_missing_utc": null,
+        "coverage_pct": 100.0,
+        "complete": true
+      },
+      "source": {
+        "provider": "Coinbase Exchange REST",
+        "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
+        "pair": "BTC-USD",
+        "initial_requests": 35,
+        "repair_requests": 1,
+        "rejected_api_rows": 1
+      }
+    },
+    "event": {
+      "event_time_utc": "2021-12-04T05:25:00+00:00",
+      "previous_close_usd": 48867.03,
+      "current_close_usd": 47345.84,
+      "return_5min_pct": -3.112916827562474,
+      "rv_24h_pct": 6.82207409559073,
+      "prior_baseline_samples": 34,
+      "triggered_signals": [
+        "rapid_price_decline",
+        "abnormal_volatility"
+      ],
+      "raw_flash_crash_price_signal": true
+    },
+    "baseline_result": {
+      "market_regime": "flash_crash",
+      "raw_baseline": {
+        "method": "equal_weight",
+        "historical_mean": 3.2211818075401983,
+        "historical_std": 0.9102174006154199,
+        "z_score": 3.9560793779770433,
+        "sample_count": 34,
+        "effective_sample_size": 34.0,
+        "is_reliable": true
+      },
+      "adjusted_baseline": {
+        "method": "calendar_ewma_half_life_30d",
+        "historical_mean": 3.2834855989938636,
+        "historical_std": 0.882943497068199,
+        "z_score": 4.007717943839779,
+        "sample_count": 34,
+        "effective_sample_size": 32.354506730384045,
+        "is_reliable": true
+      },
+      "baseline_method": "calendar_ewma_half_life_30d",
+      "adjustment_applied": true,
+      "adjustment_reason": "Flash-crash context applies a recent-history-weighted volatility baseline.",
+      "fallback_reason": null,
+      "history_quality": {
+        "input_samples": 34,
+        "eligible_samples": 34,
+        "invalid_samples": 0,
+        "excluded_same_or_future_samples": 0,
+        "duplicate_dates": [],
+        "latest_history_day": "2021-12-03",
+        "latest_age_days": 1,
+        "maximum_calendar_gap_days": 1,
+        "sample_count_sufficient": true,
+        "freshness_passed": true,
+        "continuity_passed": true,
+        "duplicates_passed": true,
+        "raw_baseline_reliable": true,
+        "warnings": []
+      }
+    },
+    "interpretation": {
+      "raw_alert_preserved": true,
+      "adjusted_z_score_is_supplemental": true,
+      "adjusted_result_does_not_reclassify_market_regime": true
+    }
+  },
+  "multi_asset_sensitivity": {
+    "scope": "multi_asset_price_volatility_baseline_sensitivity",
+    "pairs": [
+      "BTC-USD",
+      "ETH-USD",
+      "SOL-USD",
+      "ADA-USD",
+      "DOGE-USD"
+    ],
+    "half_lives_days": [
+      14.0,
+      30.0,
+      60.0
+    ],
+    "rules_unchanged": true,
+    "historical_order_book_available": false,
+    "method": {
+      "raw_baseline": "up to 180 prior-only daily RV observations",
+      "ewma_weights": "2 ** (-calendar_age_days / half_life_days)",
+      "normal_ewma": "research_only",
+      "look_ahead_prevention": "event-day and future observations excluded"
+    },
+    "assets": [
+      {
+        "pair": "BTC-USD",
+        "status": "available_partial",
+        "cache": {
+          "path": "outputs\\history-cache\\coinbase-btc-usd-20210701-20220101-5m.json",
+          "points_sha256": "98b88c7572afc0a65d84891209271d9b6bc8319a1707e044f024e5ad814e6cf2",
+          "window": {
+            "start_utc": "2021-07-01T00:00:00Z",
+            "end_utc": "2022-01-01T00:00:00Z",
+            "granularity_seconds": 300
+          },
+          "coverage": {
+            "expected_candles": 52992,
+            "input_candles": 52982,
+            "unique_valid_candles": 52982,
+            "duplicate_timestamps": 0,
+            "invalid_candles": 0,
+            "unexpected_timestamps": 0,
+            "missing_candles": 10,
+            "first_missing_utc": "2021-11-24T00:05:00Z",
+            "last_missing_utc": "2021-11-24T00:50:00Z",
+            "coverage_pct": 99.98112922705315,
+            "complete": false
+          }
+        },
+        "rapid_decline_candidates": 6,
+        "raw_flash_crash_matches": 2,
+        "samples": [
+          {
+            "pair": "BTC-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-09-07T15:10:00+00:00",
+            "return_5min_pct": -9.86351097178684,
+            "rv_24h_pct": 11.522209963904517,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 67,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 3.2545865906668023,
+              "historical_std": 1.0273791982772895,
+              "z_score": 8.047294890825972,
+              "sample_count": 67,
+              "effective_sample_size": 67.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 67,
+              "eligible_samples": 67,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-09-06",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 2.9883678434115777,
+                  "historical_std": 0.8548463483247922,
+                  "z_score": 9.982895917162617,
+                  "sample_count": 67,
+                  "effective_sample_size": 37.57661054806554,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 3.1512175129704816,
+                  "historical_std": 0.9633046268519698,
+                  "z_score": 8.689870491217311,
+                  "sample_count": 67,
+                  "effective_sample_size": 56.20334904312429,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 3.210686326559756,
+                  "historical_std": 1.0003034396153179,
+                  "z_score": 8.309002356865918,
+                  "sample_count": 67,
+                  "effective_sample_size": 63.84468777403327,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "BTC-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-12-04T05:25:00+00:00",
+            "return_5min_pct": -3.112916827562474,
+            "rv_24h_pct": 6.82207409559073,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 154,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 3.4089035101973857,
+              "historical_std": 1.355049973448319,
+              "z_score": 2.5188521842537943,
+              "sample_count": 154,
+              "effective_sample_size": 154.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 154,
+              "eligible_samples": 154,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-03",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 2,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 3.3816886185340835,
+                  "historical_std": 0.9467867344744735,
+                  "z_score": 3.633749134609789,
+                  "sample_count": 154,
+                  "effective_sample_size": 39.43086577107866,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 3.3782612054122128,
+                  "historical_std": 1.1559328718765518,
+                  "z_score": 2.9792498976067705,
+                  "sample_count": 154,
+                  "effective_sample_size": 81.20211692021168,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 3.394663743932585,
+                  "historical_std": 1.2732521691703562,
+                  "z_score": 2.691855105097858,
+                  "sample_count": 154,
+                  "effective_sample_size": 122.90580680560895,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "BTC-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-10-28T18:40:00+00:00",
+            "return_5min_pct": -4.689785492518618,
+            "rv_24h_pct": 5.798476804251217,
+            "market_regime": "normal",
+            "prior_baseline_samples": 118,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 3.4420932556883934,
+              "historical_std": 1.4384496134383211,
+              "z_score": 1.6381411809972042,
+              "sample_count": 118,
+              "effective_sample_size": 118.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 118,
+              "eligible_samples": 118,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-10-27",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 3.380239954822153,
+                  "historical_std": 1.1622263262003207,
+                  "z_score": 2.080693574834974,
+                  "sample_count": 118,
+                  "effective_sample_size": 40.169861250292804,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 3.4372603391481524,
+                  "historical_std": 1.3728907737225855,
+                  "z_score": 1.7198866146508067,
+                  "sample_count": 118,
+                  "effective_sample_size": 75.92930862333304,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 3.448516223640177,
+                  "historical_std": 1.4306117425130969,
+                  "z_score": 1.6426263749820482,
+                  "sample_count": 118,
+                  "effective_sample_size": 102.5863073784144,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "BTC-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-11-10T21:25:00+00:00",
+            "return_5min_pct": -3.503605445178119,
+            "rv_24h_pct": 4.853290659909697,
+            "market_regime": "normal",
+            "prior_baseline_samples": 131,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 3.3958163842037554,
+              "historical_std": 1.4142177589696037,
+              "z_score": 1.0305868855499698,
+              "sample_count": 131,
+              "effective_sample_size": 131.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 131,
+              "eligible_samples": 131,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-11-09",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 3.1397749177836483,
+                  "historical_std": 1.1091596841398805,
+                  "z_score": 1.5448774118172424,
+                  "sample_count": 131,
+                  "effective_sample_size": 40.28068316813609,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 3.2979039246829256,
+                  "historical_std": 1.3101198085003598,
+                  "z_score": 1.187209540024556,
+                  "sample_count": 131,
+                  "effective_sample_size": 78.56131341652019,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 3.3594600253915288,
+                  "historical_std": 1.385158375926188,
+                  "z_score": 1.078454753247488,
+                  "sample_count": 131,
+                  "effective_sample_size": 110.6479658659456,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "BTC-USD",
+            "sample_type": "normal_control",
+            "event_time_utc": "2022-01-01T00:00:00+00:00",
+            "return_5min_pct": -0.15511084732352415,
+            "rv_24h_pct": 3.2209098586447564,
+            "market_regime": "normal",
+            "prior_baseline_samples": 180,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 3.4205603831920532,
+              "historical_std": 1.3521336744820591,
+              "z_score": -0.14765590733754475,
+              "sample_count": 180,
+              "effective_sample_size": 180.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 180,
+              "eligible_samples": 180,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-31",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 2,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 3.2230641619726748,
+                  "historical_std": 1.039789102136642,
+                  "z_score": -0.0020718656538056537,
+                  "sample_count": 180,
+                  "effective_sample_size": 39.86722278199727,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 3.3470210594133403,
+                  "historical_std": 1.1721179611857446,
+                  "z_score": -0.10759258448783304,
+                  "sample_count": 180,
+                  "effective_sample_size": 82.99164031579694,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 3.3925278591665915,
+                  "historical_std": 1.264866753650973,
+                  "z_score": -0.1356806952404026,
+                  "sample_count": 180,
+                  "effective_sample_size": 134.07035607286323,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          }
+        ]
+      },
+      {
+        "pair": "ETH-USD",
+        "status": "available_complete",
+        "cache": {
+          "path": "outputs\\history-cache\\coinbase-eth-usd-20210701-20220101-5m.json",
+          "points_sha256": "342d4e9c9885a57f5a275011ebb150002cba70b38da27bb491670387bb0691f8",
+          "window": {
+            "start_utc": "2021-07-01T00:00:00Z",
+            "end_utc": "2022-01-01T00:00:00Z",
+            "granularity_seconds": 300
+          },
+          "coverage": {
+            "expected_candles": 52992,
+            "input_candles": 52992,
+            "unique_valid_candles": 52992,
+            "duplicate_timestamps": 0,
+            "invalid_candles": 0,
+            "unexpected_timestamps": 0,
+            "missing_candles": 0,
+            "first_missing_utc": null,
+            "last_missing_utc": null,
+            "coverage_pct": 100.0,
+            "complete": true
+          }
+        },
+        "rapid_decline_candidates": 5,
+        "raw_flash_crash_matches": 2,
+        "samples": [
+          {
+            "pair": "ETH-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-09-07T15:10:00+00:00",
+            "return_5min_pct": -12.367121297485287,
+            "rv_24h_pct": 15.216477586106095,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 67,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 4.128289622514658,
+              "historical_std": 0.9636551375762529,
+              "z_score": 11.506385978992451,
+              "sample_count": 67,
+              "effective_sample_size": 67.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 67,
+              "eligible_samples": 67,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-09-06",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 3.7570155149170295,
+                  "historical_std": 0.9625701447873822,
+                  "z_score": 11.9050670055015,
+                  "sample_count": 67,
+                  "effective_sample_size": 37.57661054806554,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 3.9632179027619348,
+                  "historical_std": 0.9828872057189478,
+                  "z_score": 11.449187269777097,
+                  "sample_count": 67,
+                  "effective_sample_size": 56.20334904312429,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 4.050693788977795,
+                  "historical_std": 0.9778140793228651,
+                  "z_score": 11.419127657540571,
+                  "sample_count": 67,
+                  "effective_sample_size": 63.84468777403327,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "ETH-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-09-13T14:05:00+00:00",
+            "return_5min_pct": -3.397188367322316,
+            "rv_24h_pct": 6.814685299594451,
+            "market_regime": "normal",
+            "prior_baseline_samples": 73,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 4.393394140969415,
+              "historical_std": 1.9463652918398058,
+              "z_score": 1.2440065432611092,
+              "sample_count": 73,
+              "effective_sample_size": 73.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 73,
+              "eligible_samples": 73,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-09-12",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 4.621785631884532,
+                  "historical_std": 3.0303788190921424,
+                  "z_score": 0.7236387919207012,
+                  "sample_count": 73,
+                  "effective_sample_size": 38.28412574793416,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 4.4775707924843635,
+                  "historical_std": 2.4940671276296893,
+                  "z_score": 0.9370696086000034,
+                  "sample_count": 73,
+                  "effective_sample_size": 59.51973321343971,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 4.429909237154979,
+                  "historical_std": 2.222891690791206,
+                  "z_score": 1.0728260276102999,
+                  "sample_count": 73,
+                  "effective_sample_size": 68.96132201341007,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "ETH-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-12-04T05:25:00+00:00",
+            "return_5min_pct": -3.6277828341190568,
+            "rv_24h_pct": 7.264982912346124,
+            "market_regime": "normal",
+            "prior_baseline_samples": 155,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 4.2023112614199745,
+              "historical_std": 1.6480360779866112,
+              "z_score": 1.8583765803645416,
+              "sample_count": 155,
+              "effective_sample_size": 155.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 155,
+              "eligible_samples": 155,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-03",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 3.974908484774852,
+                  "historical_std": 1.1365131111422255,
+                  "z_score": 2.8948847094818473,
+                  "sample_count": 155,
+                  "effective_sample_size": 40.3661792032465,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 3.993466667660859,
+                  "historical_std": 1.4136068338580476,
+                  "z_score": 2.3143042084456886,
+                  "sample_count": 155,
+                  "effective_sample_size": 81.87604073210966,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 4.082863567149935,
+                  "historical_std": 1.5681035722443655,
+                  "z_score": 2.029278806272819,
+                  "sample_count": 155,
+                  "effective_sample_size": 123.61305280546118,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "ETH-USD",
+            "sample_type": "normal_control",
+            "event_time_utc": "2022-01-01T00:00:00+00:00",
+            "return_5min_pct": -0.10272911582299461,
+            "rv_24h_pct": 3.4395965771173667,
+            "market_regime": "normal",
+            "prior_baseline_samples": 180,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 4.168627148518137,
+              "historical_std": 1.6215375287035245,
+              "z_score": -0.4495921669994624,
+              "sample_count": 180,
+              "effective_sample_size": 180.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 180,
+              "eligible_samples": 180,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-31",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 3.706529657147419,
+                  "historical_std": 1.2095758140559079,
+                  "z_score": -0.22068321549434874,
+                  "sample_count": 180,
+                  "effective_sample_size": 40.39282308145184,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 3.8979676928084417,
+                  "historical_std": 1.3643475557807065,
+                  "z_score": -0.3359635994134838,
+                  "sample_count": 180,
+                  "effective_sample_size": 83.90199775253863,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 4.019483027024788,
+                  "historical_std": 1.5039697667427965,
+                  "z_score": -0.38557054984110684,
+                  "sample_count": 180,
+                  "effective_sample_size": 134.65303468651047,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          }
+        ]
+      },
+      {
+        "pair": "SOL-USD",
+        "status": "available_partial",
+        "cache": {
+          "path": "outputs\\history-cache\\coinbase-sol-usd-20210701-20220101-5m.json",
+          "points_sha256": "a5695dc9d161f5b41a8e75d8a1ddbad0b55635731a6e3545853e3aebcac3aad6",
+          "window": {
+            "start_utc": "2021-07-01T00:00:00Z",
+            "end_utc": "2022-01-01T00:00:00Z",
+            "granularity_seconds": 300
+          },
+          "coverage": {
+            "expected_candles": 52992,
+            "input_candles": 52981,
+            "unique_valid_candles": 52981,
+            "duplicate_timestamps": 0,
+            "invalid_candles": 0,
+            "unexpected_timestamps": 0,
+            "missing_candles": 11,
+            "first_missing_utc": "2021-07-10T08:05:00Z",
+            "last_missing_utc": "2021-11-24T00:50:00Z",
+            "coverage_pct": 99.97924214975845,
+            "complete": false
+          }
+        },
+        "rapid_decline_candidates": 24,
+        "raw_flash_crash_matches": 14,
+        "samples": [
+          {
+            "pair": "SOL-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-09-07T15:10:00+00:00",
+            "return_5min_pct": -14.69015175854706,
+            "rv_24h_pct": 26.351509137583985,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 66,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 7.264850663040294,
+              "historical_std": 2.6327392875250832,
+              "z_score": 7.249733600658262,
+              "sample_count": 66,
+              "effective_sample_size": 66.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 66,
+              "eligible_samples": 66,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-09-06",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 2,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 8.233879364242593,
+                  "historical_std": 2.832402782537869,
+                  "z_score": 6.3965583867658,
+                  "sample_count": 66,
+                  "effective_sample_size": 37.3749874263635,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 7.792913551302818,
+                  "historical_std": 2.809074815063332,
+                  "z_score": 6.606657639292087,
+                  "sample_count": 66,
+                  "effective_sample_size": 55.53288042765896,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 7.538927400308776,
+                  "historical_std": 2.74165681451403,
+                  "z_score": 6.8617565983034305,
+                  "sample_count": 66,
+                  "effective_sample_size": 62.937588719642434,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "SOL-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-09-08T06:15:00+00:00",
+            "return_5min_pct": -3.7138072766022163,
+            "rv_24h_pct": 34.368497608765665,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 67,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 7.665462757135387,
+              "historical_std": 4.192747256868876,
+              "z_score": 6.3688634720071295,
+              "sample_count": 67,
+              "effective_sample_size": 67.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 67,
+              "eligible_samples": 67,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-09-07",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 2,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 9.531780270265903,
+                  "historical_std": 6.355110447704451,
+                  "z_score": 3.9081488107686795,
+                  "sample_count": 67,
+                  "effective_sample_size": 37.51589499223904,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 8.557192564374436,
+                  "historical_std": 5.247935718658013,
+                  "z_score": 4.918372942836202,
+                  "sample_count": 67,
+                  "effective_sample_size": 56.11633503062245,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 8.105768937872588,
+                  "historical_std": 4.725176562671838,
+                  "z_score": 5.558041762579743,
+                  "sample_count": 67,
+                  "effective_sample_size": 63.80312655363885,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "SOL-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-10-27T08:10:00+00:00",
+            "return_5min_pct": -4.500834759821639,
+            "rv_24h_pct": 7.092824268515844,
+            "market_regime": "normal",
+            "prior_baseline_samples": 116,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 7.558219611279851,
+              "historical_std": 3.6961974473477803,
+              "z_score": -0.12591192689068964,
+              "sample_count": 116,
+              "effective_sample_size": 116.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 116,
+              "eligible_samples": 116,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-10-26",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 2,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 6.656132165598692,
+                  "historical_std": 2.9936132816902923,
+                  "z_score": 0.14587458760557787,
+                  "sample_count": 116,
+                  "effective_sample_size": 40.13958523170192,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 7.317075927601635,
+                  "historical_std": 3.5971300745173305,
+                  "z_score": -0.06234182652287922,
+                  "sample_count": 116,
+                  "effective_sample_size": 75.41424450735599,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 7.526536328421562,
+                  "historical_std": 3.7224855284244294,
+                  "z_score": -0.11651141598642842,
+                  "sample_count": 116,
+                  "effective_sample_size": 101.23431243041367,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "SOL-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-12-04T06:30:00+00:00",
+            "return_5min_pct": -5.204742530320538,
+            "rv_24h_pct": 13.746189909980302,
+            "market_regime": "normal",
+            "prior_baseline_samples": 153,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 7.194122232681009,
+              "historical_std": 3.366996285042072,
+              "z_score": 1.9459681931955035,
+              "sample_count": 153,
+              "effective_sample_size": 153.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 153,
+              "eligible_samples": 153,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-03",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 2,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 6.219488480726013,
+                  "historical_std": 1.8020527225488785,
+                  "z_score": 4.176737636515036,
+                  "sample_count": 153,
+                  "effective_sample_size": 39.428014211143584,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 6.582013132350212,
+                  "historical_std": 2.639238976287128,
+                  "z_score": 2.7144858203437985,
+                  "sample_count": 153,
+                  "effective_sample_size": 81.07328344746489,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 6.9111693671117616,
+                  "historical_std": 3.0858290848774703,
+                  "z_score": 2.214970549200051,
+                  "sample_count": 153,
+                  "effective_sample_size": 122.37179634085557,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "SOL-USD",
+            "sample_type": "normal_control",
+            "event_time_utc": "2022-01-01T00:00:00+00:00",
+            "return_5min_pct": -0.2524807703599359,
+            "rv_24h_pct": 3.9789018312069024,
+            "market_regime": "normal",
+            "prior_baseline_samples": 180,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 6.9786039913863425,
+              "historical_std": 3.281030599682631,
+              "z_score": -0.914256075657934,
+              "sample_count": 180,
+              "effective_sample_size": 180.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 180,
+              "eligible_samples": 180,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-31",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 2,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 5.487420124214967,
+                  "historical_std": 1.942135161855286,
+                  "z_score": -0.776731878726198,
+                  "sample_count": 180,
+                  "effective_sample_size": 39.86701659076624,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 6.062867466451545,
+                  "historical_std": 2.4769951183811063,
+                  "z_score": -0.8413281155784688,
+                  "sample_count": 180,
+                  "effective_sample_size": 82.98155559619066,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 6.510564293247429,
+                  "historical_std": 2.913543539501268,
+                  "z_score": -0.8689289958144538,
+                  "sample_count": 180,
+                  "effective_sample_size": 134.04188687749203,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          }
+        ]
+      },
+      {
+        "pair": "ADA-USD",
+        "status": "available_complete",
+        "cache": {
+          "path": "outputs\\history-cache\\coinbase-ada-usd-20210701-20220101-5m.json",
+          "points_sha256": "07ead5649f28f513356c5450504217265a339432f65ff3bf7f3e629f9774f3f6",
+          "window": {
+            "start_utc": "2021-07-01T00:00:00Z",
+            "end_utc": "2022-01-01T00:00:00Z",
+            "granularity_seconds": 300
+          },
+          "coverage": {
+            "expected_candles": 52992,
+            "input_candles": 52992,
+            "unique_valid_candles": 52992,
+            "duplicate_timestamps": 0,
+            "invalid_candles": 0,
+            "unexpected_timestamps": 0,
+            "missing_candles": 0,
+            "first_missing_utc": null,
+            "last_missing_utc": null,
+            "coverage_pct": 100.0,
+            "complete": true
+          }
+        },
+        "rapid_decline_candidates": 11,
+        "raw_flash_crash_matches": 4,
+        "samples": [
+          {
+            "pair": "ADA-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-09-07T15:10:00+00:00",
+            "return_5min_pct": -14.180014293521669,
+            "rv_24h_pct": 20.674959340498802,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 67,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.067435446908396,
+              "historical_std": 1.7466535732019723,
+              "z_score": 8.93567226669833,
+              "sample_count": 67,
+              "effective_sample_size": 67.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 67,
+              "eligible_samples": 67,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-09-06",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 5.33115026148694,
+                  "historical_std": 1.7625358629566423,
+                  "z_score": 8.705530140687591,
+                  "sample_count": 67,
+                  "effective_sample_size": 37.57661054806554,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 5.2797538512635285,
+                  "historical_std": 1.7761341526819754,
+                  "z_score": 8.66781682340177,
+                  "sample_count": 67,
+                  "effective_sample_size": 56.20334904312429,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 5.191058009798273,
+                  "historical_std": 1.76900596338948,
+                  "z_score": 8.752882495112006,
+                  "sample_count": 67,
+                  "effective_sample_size": 63.84468777403327,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "ADA-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-12-04T06:30:00+00:00",
+            "return_5min_pct": -6.036159331556586,
+            "rv_24h_pct": 12.156805602609879,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 155,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.012942986905123,
+              "historical_std": 2.655975071759,
+              "z_score": 2.689732554972181,
+              "sample_count": 155,
+              "effective_sample_size": 155.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 155,
+              "eligible_samples": 155,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-03",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 4.6176723692794575,
+                  "historical_std": 2.0072155786487182,
+                  "z_score": 3.7560157033086883,
+                  "sample_count": 155,
+                  "effective_sample_size": 40.3661792032465,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 4.696747414929737,
+                  "historical_std": 2.384482364267511,
+                  "z_score": 3.128586019117737,
+                  "sample_count": 155,
+                  "effective_sample_size": 81.87604073210966,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 4.851301815619631,
+                  "historical_std": 2.574509111899827,
+                  "z_score": 2.837629804152933,
+                  "sample_count": 155,
+                  "effective_sample_size": 123.61305280546118,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "ADA-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-10-27T08:05:00+00:00",
+            "return_5min_pct": -6.721249047981721,
+            "rv_24h_pct": 7.387130122337856,
+            "market_regime": "normal",
+            "prior_baseline_samples": 117,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.126602045144001,
+              "historical_std": 2.7813784063445017,
+              "z_score": 0.8127366172245556,
+              "sample_count": 117,
+              "effective_sample_size": 117.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 117,
+              "eligible_samples": 117,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-10-26",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 4.020774660293394,
+                  "historical_std": 2.380167466946382,
+                  "z_score": 1.4143355494070773,
+                  "sample_count": 117,
+                  "effective_sample_size": 40.158027831599675,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 4.718011569660801,
+                  "historical_std": 2.811752926072146,
+                  "z_score": 0.9492720814576185,
+                  "sample_count": 117,
+                  "effective_sample_size": 75.69630606303943,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 4.985810687117722,
+                  "historical_std": 2.85888015012274,
+                  "z_score": 0.8399510679442225,
+                  "sample_count": 117,
+                  "effective_sample_size": 101.93520045290353,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "ADA-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-11-10T21:25:00+00:00",
+            "return_5min_pct": -6.185018617921559,
+            "rv_24h_pct": 9.137450894794345,
+            "market_regime": "normal",
+            "prior_baseline_samples": 131,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.049029941249133,
+              "historical_std": 2.7620974684175037,
+              "z_score": 1.480187068086197,
+              "sample_count": 131,
+              "effective_sample_size": 131.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 131,
+              "eligible_samples": 131,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-11-09",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 4.1537051504794595,
+                  "historical_std": 2.362232932599435,
+                  "z_score": 2.10976050479099,
+                  "sample_count": 131,
+                  "effective_sample_size": 40.28068316813609,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 4.608248432572606,
+                  "historical_std": 2.7098053105315048,
+                  "z_score": 1.6714124976503848,
+                  "sample_count": 131,
+                  "effective_sample_size": 78.56131341652019,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 4.867666162849318,
+                  "historical_std": 2.7977956267679556,
+                  "z_score": 1.5261246000579138,
+                  "sample_count": 131,
+                  "effective_sample_size": 110.6479658659456,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "ADA-USD",
+            "sample_type": "normal_control",
+            "event_time_utc": "2022-01-01T00:00:00+00:00",
+            "return_5min_pct": -0.061115355232995563,
+            "rv_24h_pct": 4.665042973467382,
+            "market_regime": "normal",
+            "prior_baseline_samples": 180,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.09349514076893,
+              "historical_std": 2.5910150792665823,
+              "z_score": -0.16536073862712766,
+              "sample_count": 180,
+              "effective_sample_size": 180.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 180,
+              "eligible_samples": 180,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-31",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 5.008951289825718,
+                  "historical_std": 1.7505594133056495,
+                  "z_score": -0.19645623778568042,
+                  "sample_count": 180,
+                  "effective_sample_size": 40.39282308145184,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 4.983076607512031,
+                  "historical_std": 2.157024103665063,
+                  "z_score": -0.1474409272962083,
+                  "sample_count": 180,
+                  "effective_sample_size": 83.90199775253863,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 5.017054835139261,
+                  "historical_std": 2.406182384331201,
+                  "z_score": -0.14629475469695977,
+                  "sample_count": 180,
+                  "effective_sample_size": 134.65303468651047,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          }
+        ]
+      },
+      {
+        "pair": "DOGE-USD",
+        "status": "available_complete",
+        "cache": {
+          "path": "outputs\\history-cache\\coinbase-doge-usd-20210701-20220101-5m.json",
+          "points_sha256": "2ff4abcb10aafd623fc6f47cc0ee4b6a366e619eef748ae389a30a4763973b6f",
+          "window": {
+            "start_utc": "2021-07-01T00:00:00Z",
+            "end_utc": "2022-01-01T00:00:00Z",
+            "granularity_seconds": 300
+          },
+          "coverage": {
+            "expected_candles": 52992,
+            "input_candles": 52992,
+            "unique_valid_candles": 52992,
+            "duplicate_timestamps": 0,
+            "invalid_candles": 0,
+            "unexpected_timestamps": 0,
+            "missing_candles": 0,
+            "first_missing_utc": null,
+            "last_missing_utc": null,
+            "coverage_pct": 100.0,
+            "complete": true
+          }
+        },
+        "rapid_decline_candidates": 20,
+        "raw_flash_crash_matches": 12,
+        "samples": [
+          {
+            "pair": "DOGE-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-09-07T15:10:00+00:00",
+            "return_5min_pct": -14.331083763398182,
+            "rv_24h_pct": 21.17116678023193,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 67,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.9224642418946924,
+              "historical_std": 2.3291126425055246,
+              "z_score": 6.547000887828922,
+              "sample_count": 67,
+              "effective_sample_size": 67.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 67,
+              "eligible_samples": 67,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-09-06",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 5.763037513033673,
+                  "historical_std": 2.0959556857040247,
+                  "z_score": 7.351362136276615,
+                  "sample_count": 67,
+                  "effective_sample_size": 37.57661054806554,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 5.9219189547018045,
+                  "historical_std": 2.257161975550942,
+                  "z_score": 6.755938648048505,
+                  "sample_count": 67,
+                  "effective_sample_size": 56.20334904312429,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 5.941554741848539,
+                  "historical_std": 2.302464886139073,
+                  "z_score": 6.614481779968172,
+                  "sample_count": 67,
+                  "effective_sample_size": 63.84468777403327,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "DOGE-USD",
+            "sample_type": "flash_crash",
+            "event_time_utc": "2021-12-04T05:25:00+00:00",
+            "return_5min_pct": -7.84313725490197,
+            "rv_24h_pct": 12.354524910252396,
+            "market_regime": "flash_crash",
+            "prior_baseline_samples": 155,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.897469138377845,
+              "historical_std": 3.060084241205428,
+              "z_score": 2.110090854665814,
+              "sample_count": 155,
+              "effective_sample_size": 155.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 155,
+              "eligible_samples": 155,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-03",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 5.533366863824229,
+                  "historical_std": 2.4559337667543257,
+                  "z_score": 2.777419382707037,
+                  "sample_count": 155,
+                  "effective_sample_size": 40.3661792032465,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 5.7215922612079,
+                  "historical_std": 2.8747450859517656,
+                  "z_score": 2.3073115878893575,
+                  "sample_count": 155,
+                  "effective_sample_size": 81.87604073210966,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 5.82126821642718,
+                  "historical_std": 3.018011374574153,
+                  "z_score": 2.164755490607477,
+                  "sample_count": 155,
+                  "effective_sample_size": 123.61305280546118,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": true,
+                "research_only": false,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": true
+          },
+          {
+            "pair": "DOGE-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-10-27T08:05:00+00:00",
+            "return_5min_pct": -8.166533226581265,
+            "rv_24h_pct": 10.041145353917496,
+            "market_regime": "normal",
+            "prior_baseline_samples": 117,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.850908316604057,
+              "historical_std": 2.9320224143855023,
+              "z_score": 1.4291285826311242,
+              "sample_count": 117,
+              "effective_sample_size": 117.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 117,
+              "eligible_samples": 117,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-10-26",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 5.540837565199949,
+                  "historical_std": 2.3140152045988582,
+                  "z_score": 1.94480476177238,
+                  "sample_count": 117,
+                  "effective_sample_size": 40.158027831599675,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 5.682196152556042,
+                  "historical_std": 2.751597379284822,
+                  "z_score": 1.58415225794931,
+                  "sample_count": 117,
+                  "effective_sample_size": 75.69630606303943,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 5.776404523221797,
+                  "historical_std": 2.8885096574164266,
+                  "z_score": 1.476450258611985,
+                  "sample_count": 117,
+                  "effective_sample_size": 101.93520045290353,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "DOGE-USD",
+            "sample_type": "rapid_decline_only",
+            "event_time_utc": "2021-11-10T21:25:00+00:00",
+            "return_5min_pct": -6.578435188789422,
+            "rv_24h_pct": 8.13426058211412,
+            "market_regime": "normal",
+            "prior_baseline_samples": 131,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 6.024171205504696,
+              "historical_std": 3.2269409707666274,
+              "z_score": 0.6538977303040433,
+              "sample_count": 131,
+              "effective_sample_size": 131.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 131,
+              "eligible_samples": 131,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-11-09",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 6.180609899569113,
+                  "historical_std": 3.578173216079301,
+                  "z_score": 0.5459910866712242,
+                  "sample_count": 131,
+                  "effective_sample_size": 40.28068316813609,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 6.110001184366029,
+                  "historical_std": 3.4713218315758745,
+                  "z_score": 0.5831379215073064,
+                  "sample_count": 131,
+                  "effective_sample_size": 78.56131341652019,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 6.070310236926574,
+                  "historical_std": 3.374691920805405,
+                  "z_score": 0.6115966712288697,
+                  "sample_count": 131,
+                  "effective_sample_size": 110.6479658659456,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          },
+          {
+            "pair": "DOGE-USD",
+            "sample_type": "normal_control",
+            "event_time_utc": "2022-01-01T00:00:00+00:00",
+            "return_5min_pct": 0.0,
+            "rv_24h_pct": 3.5467200427242886,
+            "market_regime": "normal",
+            "prior_baseline_samples": 180,
+            "raw_baseline": {
+              "method": "equal_weight",
+              "historical_mean": 5.955613754492127,
+              "historical_std": 3.3377091129887813,
+              "z_score": -0.7217206863215151,
+              "sample_count": 180,
+              "effective_sample_size": 180.0,
+              "is_reliable": true
+            },
+            "history_quality": {
+              "input_samples": 180,
+              "eligible_samples": 180,
+              "invalid_samples": 0,
+              "excluded_same_or_future_samples": 0,
+              "duplicate_dates": [],
+              "latest_history_day": "2021-12-31",
+              "latest_age_days": 1,
+              "maximum_calendar_gap_days": 1,
+              "sample_count_sufficient": true,
+              "freshness_passed": true,
+              "continuity_passed": true,
+              "duplicates_passed": true,
+              "raw_baseline_reliable": true,
+              "warnings": []
+            },
+            "half_lives": [
+              {
+                "half_life_days": 14.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_14d",
+                  "historical_mean": 5.3402295432233835,
+                  "historical_std": 3.5860545851757206,
+                  "z_score": -0.5001344675324318,
+                  "sample_count": 180,
+                  "effective_sample_size": 40.39282308145184,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 30.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_30d",
+                  "historical_mean": 5.684471646838487,
+                  "historical_std": 3.6063317819760226,
+                  "z_score": -0.5927772965311742,
+                  "sample_count": 180,
+                  "effective_sample_size": 83.90199775253863,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              },
+              {
+                "half_life_days": 60.0,
+                "baseline": {
+                  "method": "calendar_ewma_half_life_60d",
+                  "historical_mean": 5.830920763393093,
+                  "historical_std": 3.5137483462233656,
+                  "z_score": -0.6500752175732506,
+                  "sample_count": 180,
+                  "effective_sample_size": 134.65303468651047,
+                  "is_reliable": true
+                },
+                "calculation_available": true,
+                "formal_adjustment_applied": false,
+                "research_only": true,
+                "fallback_reason": null
+              }
+            ],
+            "raw_alert_preserved": false
+          }
+        ]
+      }
+    ]
+  },
+  "test_summary": {
+    "passed": 48,
+    "scope": "V1/V2 regime, cache, sensitivity and analytics tests"
+  },
+  "validation_matrix": [
+    {
+      "regime": "normal",
+      "evidence_type": "真实实时行情",
+      "validation": "已验证",
+      "scope_note": "实时订单簿与 K 线均未触发 V1 异常规则。"
+    },
+    {
+      "regime": "thin_execution_liquidity",
+      "evidence_type": "真实订单簿 + 模拟交易金额",
+      "validation": "已验证",
+      "scope_note": "只模拟成交，不实际下单；结论依赖交易金额和该时点快照。"
+    },
+    {
+      "regime": "flash_crash",
+      "evidence_type": "真实历史价格信号",
+      "validation": "已验证价格信号",
+      "scope_note": "缺少历史订单簿，因此不是完整市场状态分类。"
+    },
+    {
+      "regime": "unknown",
+      "evidence_type": "模拟关键数据缺失",
+      "validation": "已验证故障处理",
+      "scope_note": "尚未等待真实交易所故障来验证。"
+    }
+  ]
+}

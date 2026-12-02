@@ -1,0 +1,93 @@
+{
+  "scope": "historical_price_and_volatility_signal_with_regime_aware_baseline",
+  "historical_order_book_available": false,
+  "cache": {
+    "path": "outputs\\history-cache\\coinbase-btc-usd-20211030-20211205-5m.json",
+    "points_sha256": "6ab82205310d7a4815bc658de89902480a0bd5238e0a2143791dce206d4bfc50",
+    "window": {
+      "start_utc": "2021-10-30T00:00:00Z",
+      "end_utc": "2021-12-05T00:00:00Z",
+      "granularity_seconds": 300
+    },
+    "coverage": {
+      "expected_candles": 10368,
+      "input_candles": 10368,
+      "unique_valid_candles": 10368,
+      "duplicate_timestamps": 0,
+      "invalid_candles": 0,
+      "unexpected_timestamps": 0,
+      "missing_candles": 0,
+      "first_missing_utc": null,
+      "last_missing_utc": null,
+      "coverage_pct": 100.0,
+      "complete": true
+    },
+    "source": {
+      "provider": "Coinbase Exchange REST",
+      "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
+      "pair": "BTC-USD",
+      "initial_requests": 35,
+      "repair_requests": 1,
+      "rejected_api_rows": 1
+    }
+  },
+  "event": {
+    "event_time_utc": "2021-12-04T05:25:00+00:00",
+    "previous_close_usd": 48867.03,
+    "current_close_usd": 47345.84,
+    "return_5min_pct": -3.112916827562474,
+    "rv_24h_pct": 6.82207409559073,
+    "prior_baseline_samples": 34,
+    "triggered_signals": [
+      "rapid_price_decline",
+      "abnormal_volatility"
+    ],
+    "raw_flash_crash_price_signal": true
+  },
+  "baseline_result": {
+    "market_regime": "flash_crash",
+    "raw_baseline": {
+      "method": "equal_weight",
+      "historical_mean": 3.2211818075401983,
+      "historical_std": 0.9102174006154199,
+      "z_score": 3.9560793779770433,
+      "sample_count": 34,
+      "effective_sample_size": 34.0,
+      "is_reliable": true
+    },
+    "adjusted_baseline": {
+      "method": "calendar_ewma_half_life_30d",
+      "historical_mean": 3.2834855989938636,
+      "historical_std": 0.882943497068199,
+      "z_score": 4.007717943839779,
+      "sample_count": 34,
+      "effective_sample_size": 32.354506730384045,
+      "is_reliable": true
+    },
+    "baseline_method": "calendar_ewma_half_life_30d",
+    "adjustment_applied": true,
+    "adjustment_reason": "Flash-crash context applies a recent-history-weighted volatility baseline.",
+    "fallback_reason": null,
+    "history_quality": {
+      "input_samples": 34,
+      "eligible_samples": 34,
+      "invalid_samples": 0,
+      "excluded_same_or_future_samples": 0,
+      "duplicate_dates": [],
+      "latest_history_day": "2021-12-03",
+      "latest_age_days": 1,
+      "maximum_calendar_gap_days": 1,
+      "sample_count_sufficient": true,
+      "freshness_passed": true,
+      "continuity_passed": true,
+      "duplicates_passed": true,
+      "raw_baseline_reliable": true,
+      "warnings": []
+    }
+  },
+  "interpretation": {
+    "raw_alert_preserved": true,
+    "adjusted_z_score_is_supplemental": true,
+    "adjusted_result_does_not_reclassify_market_regime": true
+  }
+}
