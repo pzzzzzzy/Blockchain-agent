@@ -2,7 +2,7 @@
 
 一个证据优先、可解释、可本地运行的数字资产交易风险分析 Agent。
 
-系统根据用户给定的交易场所、交易方向、金额、成本上限和链上需求，自动获取公开数据，使用确定性公式计算风险，再由本地开源 DeepSeek 生成中文摘要。它既能分析单笔交易，也能同时比较10个交易对并输出排名与可视化报告。
+系统根据交易所、方向、金额、成本上限和链上需求获取公开数据，使用确定性公式评估交易风险。它支持单笔评估和多交易对比较，并在看板中展示风险贡献度、市场状态和历史基线。中文摘要可由本地 DeepSeek 生成，也可使用规则模板。
 
 > 本项目不预测价格涨跌、不自动下单，也不构成投资建议。结论只适用于报告生成时点、指定交易所、交易对、方向和金额。
 
@@ -11,12 +11,13 @@
 - 获取实时订单簿、5分钟K线、跨交易所价格和BTC链上数据
 - 模拟指定金额逐档吃单，计算VWAP、价差、冲击和综合成本
 - 计算1小时/24小时实现波动率和最大回撤
-- 使用约180天同源历史数据计算当前波动率的历史百分位
-- 使用`PASS / DEGRADED / FAIL`数据质量闸门
-- 输出成交、波动、链上结算、数据证据四类风险
-- 批量比较10个交易对并生成0～100相对风险分数
-- 使用本地DeepSeek生成执行摘要和建议优先级
-- 输出JSON、Markdown和自包含HTML可视化报告
+- 校验已收盘 K 线的完整性、订单簿新鲜度和跨交易所报价时序，并用 `PASS / DEGRADED / FAIL` 标记数据质量
+- 用同交易所、同交易对的历史波动率计算百分位及 z-score，默认最多取 180 个有效日
+- 输出成交、波动、链上结算、数据证据四类风险，默认比较 10 个交易对并拆解 0～100 分的风险贡献度
+- 识别正常、闪崩、执行流动性不足和未知状态，展示原始基线及闪崩时可用的 EWMA 基线
+- 输出 JSON、Markdown 和独立 HTML 看板，看板顶部展示市场风险摘要
+
+市场状态规则、历史回放与 EWMA 参数敏感性见 [市场状态模块文档](README_MARKET_REGIME.md)。
 
 支持的USD交易对：
 
@@ -47,10 +48,11 @@ DOGE-USD  LTC-USD   LINK-USD  AVAX-USD  DOT-USD
       └── 数据与证据风险
             │
             ▼
-      多交易对评分与排名
+      评分、排名与风险贡献度
+      市场状态识别与历史基线对照
             │
             ▼
-      本地DeepSeek解释层
+      本地 DeepSeek 或规则摘要
             │
             ▼
       JSON + Markdown + HTML报告
@@ -168,7 +170,7 @@ r_t = ln(close_t / close_(t-1))
 RV = sqrt(Σ(r_t²)) × 100
 ```
 
-当前计算1小时和24小时实现波动率，以及24小时和可用长窗口最大回撤。
+1 小时实现波动率需要 13 个连续收盘价，24 小时实现波动率需要 289 个连续收盘价（288 段收益）。系统按评估时点固定窗口，只纳入已收盘的 5 分钟 K 线。遇到缺口、重复时间戳或无效收盘价时，对应指标标记为不可用并附原因。报告还提供 24 小时和可用长窗口的最大回撤。
 
 ```text
 running_peak_t = max(close_1 ... close_t)
@@ -222,7 +224,8 @@ estimated_backlog_blocks = mempool_vbytes / 1,000,000
 | 订单簿年龄 | `≤2秒` PASS；`2～10秒` DEGRADED；`>10秒` FAIL |
 | 订单簿覆盖 | `≥1.20倍` PASS；`1～1.20倍` DEGRADED；`<1倍` FAIL |
 | K线年龄 | `≤1个周期` PASS；`≤2个周期` DEGRADED；否则FAIL |
-| 跨源中间价偏差 | `≤0.5%` PASS；`≤1.5%` DEGRADED；否则FAIL |
+| 跨源报价时序 | 两份报价各自年龄 ≤5 秒且时间差 ≤2 秒时才比较中间价。报价缺失、过期或不同步时，跨源校验为 `DEGRADED` |
+| 跨源中间价偏差 | ≤0.5% 为 `PASS`，大于 0.5% 且 ≤1.5% 为 `DEGRADED`，超过 1.5% 为 `FAIL` |
 | 历史基线 | 至少30天，否则DEGRADED |
 | 链上数据年龄 | 涉及链上交易时要求`≤60秒` |
 
@@ -265,7 +268,7 @@ cost_ratio > 1:
 execution_score = min(100, 85 + 60 × (cost_ratio - 1))
 ```
 
-订单簿不能覆盖目标金额时，成交分数为100。
+订单簿无法覆盖目标金额，或成交成本、覆盖率缺失时，计算采用 100 分作为该项的保守分值。
 
 波动分数：
 
@@ -290,7 +293,13 @@ evidence_score = max(gate_floor, (1 - confidence) × 100)
 
 链上等级映射：`low=25, medium=60, high=90, unknown=80`。
 
-分数只用于同一批次、同场所、同方向、同金额和同一时点的横向比较，不表示亏损概率或预期收益。
+每项贡献点数由分项得分乘以权重得到，显示到小数点后两位，各项相加等于综合分数。看板里的 **查看计算明细** 展示分项得分、权重、贡献点数和使用保守分值的原因。
+
+数据闸门为 `FAIL` 或总体等级为 `unknown` 的交易对会标记为弱证据，并从排名和最高、最低风险摘要中排除。市场状态看板保留该行并显示分数不可用。批量 API 通过 `rank: null` 标记这一情况，仍返回 `risk_score` 和 `score_breakdown` 供诊断。
+
+市场状态先用原始基线判断。识别为闪崩且历史数据通过校验时，看板会同时展示默认半衰期为 30 天的 EWMA 基线。综合风险分数的波动项使用原始历史百分位。
+
+分数只用于同一批次、同场所、同方向、同金额和同一时点的横向比较。
 
 ## 8. Agent做什么，LLM做什么
 
@@ -329,7 +338,7 @@ LLM不能：
 
 ## 9. 本地DeepSeek与Ollama
 
-Ollama和模型均位于项目目录，不依赖Anaconda，也不写入系统级安装目录。
+本地摘要可连接 Ollama。使用仓库自带的 Bash 脚本时，需先准备 `tools/ollama/ollama` 和 `models/deepseek-r1-1.5b/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf`。也可以通过 `LLM_BASE_URL` 和 `LLM_MODEL` 指定已运行的 Ollama 服务与模型。
 
 ```text
 Ollama版本: 0.40.16
@@ -342,46 +351,57 @@ Ollama版本: 0.40.16
 ```
 
 ```bash
-./scripts/start_local_llm.sh
-./scripts/check_local_llm.sh
+bash scripts/start_local_llm.sh
 ```
+
+另开一个终端，在仓库根目录注册模型并检查服务。
+
+```bash
+bash scripts/create_local_deepseek.sh
+bash scripts/check_local_llm.sh
+```
+
+启用模型摘要时，在运行 API 或生成看板的终端将 `LLM_PROVIDER` 设为 `ollama`。
 
 ## 10. 安装与运行
 
-```bash
-cd "/Users/iridescent/Documents/Coursera/MSBD5017 Blockchain/blockchain agent"
+以下命令从仓库根目录运行，建议使用 Python 3.12。`LLM_PROVIDER=off` 会启用规则摘要，本地模型配置见上一节。
 
+**macOS / Linux**
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e '.[dev,history]'
+python -m pip install -e ".[dev,history]"
+export LLM_PROVIDER=off
 ```
 
-终端一：
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,history]"
+$env:LLM_PROVIDER = 'off'
+```
+
+在当前终端运行以下命令启动 API。PowerShell 中，后续命令里的 `python` 均可换成 `.\.venv\Scripts\python.exe` 来使用虚拟环境。
 
 ```bash
-./scripts/start_local_llm.sh
+python -m uvicorn btc_risk_agent.main:app --reload
 ```
 
-终端二：
-
-```bash
-source .venv/bin/activate
-uvicorn btc_risk_agent.main:app --reload
-```
-
-- API文档：<http://127.0.0.1:8000/docs>
-- 健康检查：<http://127.0.0.1:8000/health>
-- 数据源检查：<http://127.0.0.1:8000/health/data-sources>
-- LLM检查：<http://127.0.0.1:8000/health/llm>
+- [交互式 API 文档](http://127.0.0.1:8000/docs)
+- [服务健康检查](http://127.0.0.1:8000/health)
+- [行情数据源检查](http://127.0.0.1:8000/health/data-sources)
+- [LLM 服务检查](http://127.0.0.1:8000/health/llm)
 
 ## 11. 准备历史基线
 
 ```bash
-python -m pip install -e ".[history]"
 python -m scripts.prepare_multi_asset_history --quarters 2026Q2 2026Q3
 ```
 
-从仓库根目录运行。脚本通过 HTTP Range 读取 Kraken 季度 ZIP 中的 5 分钟文件，将每日实现波动率和成交量写入 `HISTORY_DB_PATH`（默认 `data/risk_history.db`）。导入后运行 `python -m scripts.live_batch_report --output-dir outputs/live-preview` 生成新报告。
+从仓库根目录运行。脚本通过 HTTP Range 读取 Kraken 季度 ZIP 中的 5 分钟文件，将每日实现波动率和成交量写入 `HISTORY_DB_PATH`（默认 `data/risk_history.db`）。导入后按第 14 节生成看板。季度参数可按可用归档调整。EWMA 还会检查有效样本量、历史新鲜度和日期间断。
 
 每个历史样本覆盖一个完整的 UTC 日，和实时窗口使用相同的 288 个 5 分钟收益率。对于官方归档省略的无成交区间，只有起止锚点均有实际观测、日内至少 95% 的 K 线存在时，脚本才沿用前一个收盘价并记 0 成交量。手工 CSV 导入使用严格连续窗口，遇到未知缺口就跳过受影响的日期。历史查询最多取最近 180 个有效日期，达到 30 个有效日期可计算分位，日期允许间断。
 
@@ -435,45 +455,49 @@ curl -X POST http://127.0.0.1:8000/batch-risk-assessments \
 |---|---|---|
 | `POST` | `/risk-assessments` | 创建单交易评估 |
 | `GET` | `/risk-assessments/{id}` | 读取当前进程中的评估 |
-| `POST` | `/batch-risk-assessments` | 并行分析并排名2～20个交易对 |
+| `POST` | `/batch-risk-assessments` | 并行评估 2～20 个交易对，返回排名及分项贡献 |
 | `GET` | `/health` | 服务健康检查 |
 | `GET` | `/health/data-sources` | 免费数据源检查 |
 | `GET` | `/health/llm` | Ollama和模型检查 |
 
 ## 14. 报告输出
 
-批量报告包含：
+### 市场状态与风险看板
 
-- 最低和最高风险交易对
-- 交易对完整排名
-- 综合风险分数图：浅蓝到深蓝
-- 综合成本图：浅绿到深绿
-- 波动历史分位图：浅橙到深橙
-- 四类风险矩阵
-- 完整数值表
-- 本地LLM总结
+[仓库中的示例看板](outputs/market-regime-dashboard.html)来自历史快照。生成合并后的实时看板前，先按第 11 节准备 SQLite 历史数据库。以下命令读取仓库附带的历史实验报告并采集新行情，输出到 Git 忽略的预览目录。
 
 ```bash
-python scripts/live_batch_report.py
+python -m scripts.live_regime_dashboard --history-db data/risk_history.db --output-dir outputs/live-preview
 ```
 
-```text
-outputs/multi-asset-risk-report.json
-outputs/multi-asset-risk-report.md
-outputs/multi-asset-risk-dashboard.html
+用浏览器打开 `outputs/live-preview/market-regime-dashboard.html`。看板包含顶部市场风险摘要、可展开的风险贡献度、实时市场状态、原始与调整基线及历史实验。结构化快照保存在同目录的 `market-regime-dashboard-data.json`。
+
+### 批量风险报告
+
+```bash
+python -m scripts.live_batch_report --output-dir outputs/live-preview
 ```
+
+同一目录下会生成 `multi-asset-risk-report.json`、`multi-asset-risk-report.md` 和 `multi-asset-risk-dashboard.html`。
+
+### 数据质量故障回放
+
+实验用 BTC-USD 和 ETH-USD 的公开行情快照作为基准。每轮要求两对均通过 `PASS` 校验，再注入订单簿缺失、订单簿过期 5 秒、过期 15 秒或 Kraken 行情返回 HTTP 503。报告记录闸门状态、置信度、风险贡献和排名变化。
+
+```bash
+python -m scripts.data_quality_experiment --capture data/quality-experiment-input.json --rounds 2
+python -m scripts.data_quality_experiment --input data/quality-experiment-input.json
+```
+
+首条命令采集行情并执行回放。已有快照时，第二条命令可离线复现。结果保存在 `outputs/quality-experiment/` 的 JSON 和 Markdown 文件中。
 
 ## 15. 测试
 
 ```bash
-source .venv/bin/activate
-pytest -q
-
-python scripts/live_smoke.py
-python scripts/live_batch_report.py
+python -m pytest -q
 ```
 
-单元测试不访问网络，`live_*`脚本会调用公开端点。
+单元测试使用本地或模拟数据。实时检查可运行 `python -m scripts.live_smoke`，该命令会访问公开行情端点。
 
 ## 16. 环境变量
 
@@ -482,6 +506,8 @@ export REQUEST_TIMEOUT_SECONDS=12
 export BOOK_MAX_AGE_SECONDS=2
 export BOOK_MIN_COVERAGE_RATIO=1.2
 export CROSS_SOURCE_DEVIATION_PCT=0.5
+export CROSS_QUOTE_MAX_AGE_SECONDS=5
+export CROSS_QUOTE_MAX_SKEW_SECONDS=2
 export MIN_HISTORY_DAYS=30
 export HISTORY_DB_PATH=data/risk_history.db
 
@@ -514,8 +540,11 @@ btc_risk_agent/
 ├── llm.py            # DeepSeek解释层与兜底
 ├── main.py           # FastAPI接口
 ├── models.py         # 数据模型
-├── portfolio.py      # 多交易对评分和可视化
+├── portfolio.py      # 多交易对评分、贡献度和可视化
 ├── quality.py        # 数据质量闸门
+├── regime.py         # 市场状态识别
+├── regime_baseline.py # 原始及 EWMA 波动率基线
+├── regime_dashboard.py # 整合市场状态、风险贡献度与历史实验
 ├── report.py         # 单笔报告
 └── service.py        # Agent工作流编排
 ```
