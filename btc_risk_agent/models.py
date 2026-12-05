@@ -199,6 +199,14 @@ class BatchNarrative(BaseModel):
     fallback_reason: Optional[str] = None
 
 
+class RankedRisk(BaseModel):
+    rank: Optional[int]
+    pair: str
+    risk_score: float = Field(ge=0, le=100)
+    overall_level: Optional[RiskLevel] = None
+    recommendation: Optional[str] = None
+
+
 class AssessmentResponse(BaseModel):
     assessment_id: str
     created_at: datetime
@@ -243,11 +251,21 @@ class BatchAssessmentRequest(BaseModel):
         return self
 
 
+class ScoreContribution(BaseModel):
+    key: Literal["execution", "volatility", "settlement", "evidence"]
+    component_score: float = Field(ge=0, le=100)
+    weight: float = Field(gt=0, le=1)
+    contribution_points: float = Field(ge=0, le=100)
+    basis: Literal["calculated", "fallback"]
+    reason_code: str
+
+
 class PairComparison(BaseModel):
-    rank: int
+    rank: Optional[int]
     pair: str
     risk_score: float = Field(ge=0, le=100)
     assessment: AssessmentResponse
+    score_breakdown: List[ScoreContribution] = Field(default_factory=list)
 
 
 class BatchAssessmentResponse(BaseModel):

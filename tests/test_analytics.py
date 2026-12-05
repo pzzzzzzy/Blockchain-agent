@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from btc_risk_agent.analytics import (
+    daily_24h_metrics,
     log_relative_anomaly,
     max_drawdown,
     percentile_rank,
@@ -11,6 +12,7 @@ from btc_risk_agent.analytics import (
     simulate_execution,
     volatility_metrics,
 )
+from btc_risk_agent.kraken_history import archive_history_rows, read_candles
 from btc_risk_agent.models import AssessmentRequest, BookLevel, Candle, CandleSeries, OrderBookSnapshot
 
 
@@ -102,6 +104,49 @@ def test_complete_flat_windows_return_measured_zero():
     assert result.windows["24h"].actual_closes == 289
     assert result.windows["24h"].actual_coverage_minutes == 1440
     assert result.windows["24h"].reason is None
+
+
+def test_archive_daily_window_matches_live_metrics_and_reads_volume_not_trade_count():
+    end = datetime(2026, 1, 4, tzinfo=timezone.utc)
+    lines = []
+    for index in range(289):
+        timestamp = int((end - timedelta(minutes=5 * (289 - index))).timestamp())
+        close = 100 + index
+        volume = 200 if index == 0 else 2
+        lines.append(f"{timestamp},{close},{close},{close},{close},{volume},7")
+    candles = read_candles(lines)
+    series = CandleSeries(
+        source="kraken", pair="BTC-USD", interval_seconds=300, candles=candles, fetched_at=end,
+    )
+    live = volatility_metrics(series, end).metrics
+    rows = list(archive_history_rows(candles, "kraken", "BTC-USD"))
+    assert [(row[2], row[3], row[4]) for row in rows] == [
+        ((end - timedelta(days=1)).date(), "rv_24h_pct", live["rv_24h_pct"]),
+        ((end - timedelta(days=1)).date(), "volume_24h", 576),
+    ]
+    assert live["volume_24h"] == 576
+
+
+def test_daily_windows_allow_nonconsecutive_days_and_fill_only_known_interior_gaps():
+    first_day = datetime(2026, 1, 4, tzinfo=timezone.utc)
+    second_day = first_day + timedelta(days=2)
+    series = CandleSeries(
+        source="kraken", pair="BTC-USD", interval_seconds=300,
+        candles=[
+            Candle(timestamp=day + timedelta(minutes=5 * index),
+                   open=100, high=100, low=100, close=100, volume=2)
+            for day in (first_day, second_day)
+            for index in range(-1, 288)
+            if day == first_day or index != 100
+        ],
+        fetched_at=second_day + timedelta(days=1),
+    )
+    assert list(daily_24h_metrics(series)) == [(first_day.date(), 0, 576)]
+    assert list(daily_24h_metrics(series, fill_no_trade_intervals=True)) == [
+        (first_day.date(), 0, 576), (second_day.date(), 0, 574),
+    ]
+    series.candles.pop()
+    assert list(daily_24h_metrics(series, fill_no_trade_intervals=True)) == [(first_day.date(), 0, 576)]
 
 
 def test_five_minute_span_cannot_support_either_window():

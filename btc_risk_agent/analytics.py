@@ -1,8 +1,8 @@
 import math
 import statistics
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Tuple
+from datetime import date, datetime, time, timedelta, timezone
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from .models import AssessmentRequest, Candle, CandleSeries, OrderBookSnapshot, Side
 
@@ -119,6 +119,7 @@ def simulate_execution(request: AssessmentRequest, book: OrderBookSnapshot) -> E
 
 
 _FIVE_MINUTES = timedelta(minutes=5)
+_MIN_OBSERVED_DAILY_BARS = math.ceil(288 * 0.95)
 
 
 def _check_window(
@@ -214,6 +215,47 @@ def volatility_metrics(series: CandleSeries, evaluated_at: datetime) -> Volatili
         windows={"1h": window_1h, "24h": window_24h},
         latest_close_time=latest_close,
     )
+
+
+def daily_24h_metrics(
+    series: CandleSeries, *, fill_no_trade_intervals: bool = False
+) -> Iterable[Tuple[date, float, Optional[float]]]:
+    """Calculate the live 24h metrics for each complete UTC calendar day."""
+    if series.interval_seconds != 300:
+        raise ValueError("Daily baselines require 5-minute candles")
+
+    by_time: Dict[datetime, Candle] = {}
+    for candle in series.candles:
+        timestamp = candle.timestamp
+        if timestamp.microsecond or timestamp.timestamp() % 300:
+            raise ValueError(f"Candle is off the 5-minute grid at {timestamp.isoformat()}")
+        if timestamp in by_time and by_time[timestamp] != candle:
+            raise ValueError(f"Conflicting candles at {timestamp.isoformat()}")
+        by_time[timestamp] = candle
+
+    for day in sorted({timestamp.astimezone(timezone.utc).date() for timestamp in by_time}):
+        start = datetime.combine(day, time.min, tzinfo=timezone.utc)
+        end = start + timedelta(days=1)
+        anchor = start - _FIVE_MINUTES
+        if end > series.fetched_at or anchor not in by_time or end - _FIVE_MINUTES not in by_time:
+            continue
+        daily_bars = [by_time.get(start + index * _FIVE_MINUTES) for index in range(288)]
+        missing = daily_bars.count(None)
+        if missing and (
+            not fill_no_trade_intervals or len(daily_bars) - missing < _MIN_OBSERVED_DAILY_BARS
+        ):
+            continue
+        candles = [by_time[anchor]]
+        for index, candle in enumerate(daily_bars):
+            if candle is None:
+                timestamp = start + index * _FIVE_MINUTES
+                close = candles[-1].close
+                candle = Candle(timestamp=timestamp, open=close, high=close, low=close, close=close, volume=0)
+            candles.append(candle)
+        metrics = volatility_metrics(series.model_copy(update={"candles": candles}), end).metrics
+        volatility = metrics["rv_24h_pct"]
+        if volatility is not None:
+            yield day, volatility, metrics["volume_24h"]
 
 
 def percentile_rank(value: Optional[float], history: List[float]) -> Optional[float]:

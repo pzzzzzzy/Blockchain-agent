@@ -11,10 +11,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from btc_risk_agent.clients import build_http_client
-from btc_risk_agent.history import HistoryStore
-from btc_risk_agent.models import AssessmentRequest, DEFAULT_COMPARISON_PAIRS, Venue
+from btc_risk_agent.history import HistoryStore, LEGACY_KRAKEN_ARCHIVE_SOURCE
+from btc_risk_agent.llm import LocalDeepSeekNarrator
+from btc_risk_agent.models import AssessmentRequest, DEFAULT_COMPARISON_PAIRS, RankedRisk, Venue
 from btc_risk_agent.regime_dashboard import render_market_regime_dashboard
-from btc_risk_agent.regime_live import assess_live_regime
+from btc_risk_agent.regime_live import assess_live_regime, ordered_live_comparisons
 from btc_risk_agent.regime import MarketRegime
 from btc_risk_agent.regime_baseline import (
     DatedVolatility,
@@ -32,10 +33,10 @@ def load_dated_volatility_history(
             """
             SELECT day, value
             FROM daily_metrics
-            WHERE venue=? AND pair=? AND metric='rv_24h_pct' AND day < ?
+            WHERE venue=? AND pair=? AND metric='rv_24h_pct' AND source<>? AND day < ?
             ORDER BY day DESC LIMIT ?
             """,
-            (venue, pair, before_day.isoformat(), limit),
+            (venue, pair, LEGACY_KRAKEN_ARCHIVE_SOURCE, before_day.isoformat(), limit),
         ).fetchall()
     points = []
     for day_value, value in reversed(rows):
@@ -115,6 +116,22 @@ async def main(args: argparse.Namespace) -> None:
 
     try:
         results = await asyncio.gather(*(assess(pair) for pair in args.pairs))
+        evaluated_at = datetime.now(timezone.utc).isoformat()
+        eligible = [
+            row for row in ordered_live_comparisons(results)
+            if row["comparison"]["risk_score"] is not None
+        ]
+        ranked = [
+            RankedRisk(
+                rank=index,
+                pair=row["pair"],
+                risk_score=row["comparison"]["risk_score"],
+                overall_level=row["comparison"].get("overall_level"),
+                recommendation=row["comparison"].get("recommendation"),
+            )
+            for index, row in enumerate(eligible, 1)
+        ]
+        narrative = await LocalDeepSeekNarrator(client).explain_ranked_portfolio(ranked)
     finally:
         await client.aclose()
 
@@ -129,7 +146,7 @@ async def main(args: argparse.Namespace) -> None:
             "evidence_type": "real_time_market_observation_with_simulated_execution",
             "venue": args.venue,
             "source": "Kraken public order-book feed (WebSocket with REST fallback) and OHLC endpoint",
-            "evaluated_at_utc": generated_at,
+            "evaluated_at_utc": evaluated_at,
             "request": {
                 "side": "buy",
                 "amount_usd": args.amount,
@@ -137,6 +154,7 @@ async def main(args: argparse.Namespace) -> None:
                 "maximum_total_cost_pct": args.max_total_cost_pct,
             },
             "results": results,
+            "narrative": narrative.model_dump(mode="json"),
         },
         "historical_replay": historical,
         "historical_baseline_experiment": historical_baseline,
@@ -183,6 +201,7 @@ async def main(args: argparse.Namespace) -> None:
         "html": str(html_path.resolve()),
         "data": str(json_path.resolve()),
         "pairs": len(results),
+        "llm_used": narrative.used_llm,
         "regime_counts": {
             regime: sum(item["market_regime"] == regime for item in results)
             for regime in ("normal", "flash_crash", "thin_execution_liquidity", "unknown")
