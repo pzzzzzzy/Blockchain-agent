@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 from html import escape
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from .models import (
     AssessmentResponse, BatchNarrative, GateStatus, PairComparison, RiskFinding,
@@ -44,7 +44,31 @@ _REASON_ZH = {
 }
 _FAILED_ROW = "证据不足 · 总体风险未知"
 _FAILED_BATCH = "本批次无可靠风险结论"
-_ROUNDING_NOTE = "贡献分按未舍入子分计算，显示值加总等于综合比较分。"
+CONTRIBUTION_ROUNDING_NOTE = "贡献分按未舍入子分计算，显示值加总等于综合比较分。"
+
+CONTRIBUTION_STYLES = """
+.contribution-panel{margin-bottom:16px}
+.contribution-panel h2{margin-top:0}
+.contribution-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;list-style:none}
+.contribution-legend li{display:flex;align-items:center;gap:6px}
+.contribution-legend span{width:10px;height:10px;padding:0;border-radius:2px}
+.contribution-track{display:flex;height:14px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--muted) 18%,transparent)}
+.contribution-track span{height:100%;flex-shrink:0;padding:0;border-radius:0}
+.contribution-panel .execution{background:#2563eb}.contribution-panel .volatility{background:#ea580c}
+.contribution-panel .settlement{background:#9333ea}.contribution-panel .evidence{background:#0d9488}
+.score-row{padding:12px 0;border-top:1px solid var(--line)}
+.score-heading,.score-scale{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.score-heading{margin-bottom:6px}
+.score-scale{font-size:12px;color:var(--muted)}
+.max-contribution{text-align:right}
+.quality-status{margin-bottom:8px}.quality-status.fail{color:var(--red);font-weight:600}
+.score-row details summary{cursor:pointer;width:fit-content}
+.score-row details summary:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.score-row details ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:12px;list-style:none}
+.score-row details li{padding:12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.score-row .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:850px){.score-row details ul{grid-template-columns:1fr}}
+"""
 
 
 def findings_by_category(assessment: AssessmentResponse) -> Dict[str, RiskFinding]:
@@ -152,7 +176,10 @@ def score_findings(
 
 
 def _metric(item: PairComparison, category: str, key: str) -> Optional[float]:
-    finding = findings_by_category(item.assessment).get(category)
+    return _finding_metric(findings_by_category(item.assessment).get(category), key)
+
+
+def _finding_metric(finding: Optional[RiskFinding], key: str) -> Optional[float]:
     if not finding:
         return None
     value = finding.metrics.get(key)
@@ -167,27 +194,27 @@ def is_score_rankable(gate_status: GateStatus, overall_level: RiskLevel) -> bool
     return gate_status != GateStatus.FAIL and overall_level != RiskLevel.UNKNOWN
 
 
-def _score_extreme(item: PairComparison, label: str) -> str:
-    return f"{label}：{item.pair}（{item.risk_score:.2f}/100）"
-
-
 def batch_score_summary(comparisons: List[PairComparison]) -> str:
-    eligible = [item for item in comparisons if is_rankable(item.assessment)]
-    if not eligible:
+    return ranked_score_summary([
+        (item.pair, item.risk_score) for item in comparisons if is_rankable(item.assessment)
+    ])
+
+
+def ranked_score_summary(scores: Sequence[Tuple[str, float]]) -> str:
+    if not scores:
         return f"{_FAILED_BATCH}。"
-    if len(eligible) == 1:
-        return f"{_score_extreme(eligible[0], '唯一可排名交易对')}。"
-    return "。".join((
-        _score_extreme(eligible[0], "最低比较分"),
-        _score_extreme(eligible[-1], "最高比较分"),
-    )) + "。"
+    low_pair, low_score = scores[0]
+    if len(scores) == 1:
+        return f"唯一可排名交易对：{low_pair}（{low_score:.2f}/100）。"
+    high_pair, high_score = scores[-1]
+    return f"最低比较分：{low_pair}（{low_score:.2f}/100）。最高比较分：{high_pair}（{high_score:.2f}/100）。"
 
 
-def _largest_contribution(item: PairComparison) -> str:
-    highest = max(part.contribution_points for part in item.score_breakdown)
+def _largest_contribution(breakdown: List[ScoreContribution]) -> str:
+    highest = max(part.contribution_points for part in breakdown)
     labels = "、".join(
         SCORE_COMPONENT_LABELS[part.key]
-        for part in item.score_breakdown
+        for part in breakdown
         if part.contribution_points == highest
     )
     return f"最大贡献：{labels}（{highest:.2f} 分）"
@@ -206,13 +233,24 @@ def score_contribution_reason(part: ScoreContribution) -> str:
 
 def _contribution_detail(item: PairComparison, part: ScoreContribution) -> str:
     finding = findings_by_category(item.assessment).get(part.key)
+    return describe_contribution(
+        part, finding, item.assessment.gate, item.assessment.request.max_total_cost_pct
+    )
+
+
+def describe_contribution(
+    part: ScoreContribution,
+    finding: Optional[RiskFinding],
+    gate: QualityResult,
+    max_total_cost_pct: float,
+) -> str:
     reason = score_contribution_reason(part)
 
     if part.key == "execution":
-        spread = _metric(item, part.key, "spread_cost_pct")
-        impact = _metric(item, part.key, "book_impact_pct")
+        spread = _finding_metric(finding, "spread_cost_pct")
+        impact = _finding_metric(finding, "book_impact_pct")
         slippage = spread + impact if spread is not None and impact is not None else None
-        fee = _metric(item, part.key, "trading_fee_pct")
+        fee = _finding_metric(finding, "trading_fee_pct")
         fee_basis = finding.metrics.get("trading_fee_basis") if finding else None
         fee_label = _fmt(fee, "%", "不可用")
         if fee_basis:
@@ -220,13 +258,13 @@ def _contribution_detail(item: PairComparison, part: ScoreContribution) -> str:
         return (
             f"{reason}。半边买卖价差 {_fmt(spread, '%', '不可用')}，"
             f"订单簿冲击 {_fmt(impact, '%', '不可用')}，估算滑点 {_fmt(slippage, '%', '不可用')}，"
-            f"手续费 {fee_label}，预估综合成本 {_fmt(_metric(item, part.key, 'total_cost_pct'), '%', '不可用')}，"
-            f"成本上限 {item.assessment.request.max_total_cost_pct:g}%，"
-            f"覆盖率 {_fmt(_metric(item, part.key, 'coverage_ratio'), ' 倍', '不可用')}。"
+            f"手续费 {fee_label}，预估综合成本 {_fmt(_finding_metric(finding, 'total_cost_pct'), '%', '不可用')}，"
+            f"成本上限 {max_total_cost_pct:g}%，"
+            f"覆盖率 {_fmt(_finding_metric(finding, 'coverage_ratio'), ' 倍', '不可用')}。"
         )
     if part.key == "volatility":
-        rv24 = _metric(item, part.key, "rv_24h_pct")
-        percentile = _metric(item, part.key, "historical_percentile")
+        rv24 = _finding_metric(finding, "rv_24h_pct")
+        percentile = _finding_metric(finding, "historical_percentile")
         days = finding.metrics.get("history_days") if finding else None
         percentile_label = f"P{percentile:g}" if percentile is not None else "不可用"
         days_label = f"{days} 天" if days is not None else "不可用"
@@ -239,9 +277,8 @@ def _contribution_detail(item: PairComparison, part: ScoreContribution) -> str:
         level = _LEVEL_ZH[finding.level] if finding else "未知"
         return f"{reason}。结算等级 {level}。{finding.summary if finding else ''}"
 
-    gate = item.assessment.gate
     confidence = f"{finding.confidence:.2%}" if finding else "0%（缺失回退值）"
-    checks = "；".join(_quality_checks(item))
+    checks = "；".join(check.detail for check in gate.checks if check.status != GateStatus.PASS)
     detail = f"{reason}。质量闸门 {gate.status.value}，证据置信度 {confidence}。"
     return f"{detail}触发检查：{checks}" if checks else detail
 
@@ -250,7 +287,7 @@ def _markdown_contributions(item: PairComparison) -> List[str]:
     if not item.score_breakdown:
         return ["- 贡献明细不可用", ""]
     lines = [
-        f"- {_largest_contribution(item)}",
+        f"- {_largest_contribution(item.score_breakdown)}",
         "",
         "| 维度 | 原始指标与计分依据 | 子分 | 权重 | 贡献分 |",
         "|---|---|---:|---:|---:|",
@@ -289,7 +326,7 @@ def render_batch_markdown(
     lines.extend([
         "## 排名总览",
         "",
-        _ROUNDING_NOTE,
+        CONTRIBUTION_ROUNDING_NOTE,
         "",
         "| 排名 | 交易对 | 综合比较分 | 总体风险等级 | 综合成本 | 24h波动 | 历史分位 | 波动z-score | 成交量log z-score | 24h回撤 | 证据闸门 |",
         "|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---|",
@@ -402,31 +439,61 @@ def _html_contributions(item: PairComparison) -> str:
         notice = f'<p class="quality-status {gate.value.lower()}">{status}'
         notice += f" · {escape(checks)}</p>" if checks else "</p>"
 
-    heading = (
-        f'<div class="score-heading"><strong>{escape(item.pair)}</strong>'
-        f'<span>{item.risk_score:.2f}/100</span></div>'
+    descriptions = {
+        part.key: _contribution_detail(item, part) for part in item.score_breakdown
+    }
+    return render_contribution_score(
+        item.pair, item.risk_score, item.score_breakdown, descriptions, notice
     )
-    if not item.score_breakdown:
+
+
+def render_contribution_scale(keys: set[str]) -> str:
+    legend = "".join(
+        f'<li><span class="{key}" aria-hidden="true"></span>{label}</li>'
+        for key, label in SCORE_COMPONENT_LABELS.items() if key in keys
+    )
+    return (
+        f'<ul class="contribution-legend">{legend}</ul>'
+        '<div class="score-scale"><span>0 分</span><span>100 分</span></div>'
+    )
+
+
+def render_contribution_score(
+    pair: str,
+    score: Optional[float],
+    breakdown: List[ScoreContribution],
+    descriptions: Dict[str, str],
+    notice: str = "",
+) -> str:
+    label = f"{score:.2f}/100" if score is not None else "—"
+    heading = (
+        f'<div class="score-heading"><strong>{escape(pair)}</strong>'
+        f'<span>{label}</span></div>'
+    )
+    if score is None:
+        return f"{heading}{notice}"
+    if not breakdown:
         return f'{heading}{notice}<p>贡献明细不可用</p>'
 
     segments = []
     details = []
-    for part in item.score_breakdown:
+    for part in breakdown:
         label = SCORE_COMPONENT_LABELS[part.key]
         points = f"{part.contribution_points:.2f}"
         if part.contribution_points:
             segments.append(
                 f'<span class="{part.key}" style="width:{points}%" title="{label} {points} 分"></span>'
             )
+        description = descriptions.get(part.key) or score_contribution_reason(part)
         details.append(
-            f'<li><strong>{label}</strong><p>{escape(_contribution_detail(item, part))}</p>'
+            f'<li><strong>{label}</strong><p>{escape(description)}</p>'
             f'<span>子分 {part.component_score:.2f} × 权重 {part.weight:.0%} → 贡献 {points} 分</span></li>'
         )
     return (
         f'{heading}{notice}'
         f'<div class="track contribution-track" aria-hidden="true">{"".join(segments)}</div>'
-        f'<p class="max-contribution">{_largest_contribution(item)}</p>'
-        f'<details><summary>查看计算明细<span class="sr-only"> · {escape(item.pair)}</span></summary>'
+        f'<p class="max-contribution">{_largest_contribution(breakdown)}</p>'
+        f'<details><summary>查看计算明细<span class="sr-only"> · {escape(pair)}</span></summary>'
         f'<ul>{"".join(details)}</ul></details>'
     )
 
@@ -448,10 +515,6 @@ def render_batch_html(
     volatility_notes = []
     matrix_rows = []
     legend_keys = {part.key for item in comparisons for part in item.score_breakdown}
-    legend = "".join(
-        f'<li><span class="{key}" aria-hidden="true"></span>{label}</li>'
-        for key, label in SCORE_COMPONENT_LABELS.items() if key in legend_keys
-    )
     for item in comparisons:
         findings = findings_by_category(item.assessment)
         volatility = findings.get("volatility")
@@ -512,33 +575,14 @@ def render_batch_html(
 @media(prefers-color-scheme:dark){{:root{{--bg:#101318;--panel:#181d24;--text:#edf2f7;--muted:#9aa7b7;--line:#303844;--blue-deep:#1e40af;--green-light:#86efac;--green-deep:#166534;--orange-light:#fdba74;--orange-deep:#9a3412;--green:#4ade80;--red:#f87171;--orange:#fbbf24}}}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,sans-serif}}main{{max-width:1180px;margin:auto;padding:28px}}h1,h2{{margin:0 0 10px;font-weight:600}}h2{{font-size:18px;margin-top:28px}}p{{margin:4px 0;color:var(--muted)}}.charts{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}.panel{{background:var(--panel);padding:16px;border-radius:12px}}.chart-row{{display:grid;grid-template-columns:76px 1fr 62px;gap:8px;align-items:center;margin:9px 0;font-variant-numeric:tabular-nums}}.chart-row strong{{text-align:right;font-weight:500}}.track{{height:10px;background:color-mix(in srgb,var(--muted) 18%,transparent);border-radius:99px;overflow:hidden}}.bar{{display:block;height:100%;border-radius:99px}}.bar.green{{background:color-mix(in srgb,var(--green-deep) var(--shade),var(--green-light))}}.bar.orange{{background:color-mix(in srgb,var(--orange-deep) var(--shade),var(--orange-light))}}.scale{{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--muted);font-size:12px;margin:-4px 0 10px}}.scale-key{{width:72px;height:8px;border-radius:99px}}.scale-key.green{{background:linear-gradient(90deg,var(--green-light),var(--green-deep))}}.scale-key.orange{{background:linear-gradient(90deg,var(--orange-light),var(--orange-deep))}}.table-wrap{{overflow:auto;background:var(--panel);border-radius:12px}}table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}}th,td{{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}}th:nth-child(2),td:nth-child(2),th:first-child{{text-align:left}}thead th{{color:var(--muted);font-weight:500}}.matrix th,.matrix td{{text-align:center}}.matrix th:first-child{{text-align:left}}.level{{display:inline-block;min-width:42px;padding:3px 8px;border-radius:999px}}.low{{color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}}.medium{{color:var(--orange);background:color-mix(in srgb,var(--orange) 13%,transparent)}}.high{{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}}.unknown{{color:var(--muted);background:color-mix(in srgb,var(--muted) 13%,transparent)}}.note{{padding:14px 0;color:var(--muted)}}
 .batch-summary{{margin:12px 0 20px;color:var(--text)}}
-.contribution-panel{{margin-bottom:16px}}
-.contribution-panel h2{{margin-top:0}}
-.contribution-legend{{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;list-style:none}}
-.contribution-legend li{{display:flex;align-items:center;gap:6px}}
-.contribution-legend span{{width:10px;height:10px;border-radius:2px}}
-.contribution-track{{display:flex;height:14px}}
-.contribution-track span{{height:100%;flex-shrink:0}}
-.execution{{background:#2563eb}}.volatility{{background:#ea580c}}
-.settlement{{background:#9333ea}}.evidence{{background:#0d9488}}
-.score-row{{padding:12px 0;border-top:1px solid var(--line)}}
-.score-heading,.score-scale{{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}}
-.score-heading{{margin-bottom:6px}}
-.score-scale{{font-size:12px;color:var(--muted)}}
-.max-contribution{{text-align:right}}
-.quality-status{{margin-bottom:8px}}.quality-status.fail{{color:var(--red);font-weight:600}}
-.score-row details summary{{cursor:pointer;width:fit-content}}
-.score-row details summary:focus-visible{{outline:2px solid var(--blue-deep);outline-offset:3px}}
-.score-row details ul{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:12px;list-style:none}}
-.score-row details li{{padding:12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}}
-.sr-only{{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-@media(max-width:850px){{.charts,.score-row details ul{{grid-template-columns:1fr}}main{{padding:16px}}}}
+{CONTRIBUTION_STYLES}
+@media(max-width:850px){{.charts{{grid-template-columns:1fr}}main{{padding:16px}}}}
 </style></head><body><main>
 <h1>多交易对风险比较报告</h1><p>生成时间 {escape(created_at)} · {escape(sample_request.venue.value)} · {sample_request.side.value} · 每个交易对 {sample_request.amount:g} {escape(sample_request.amount_unit)} · 手续费 {sample_request.trading_fee_pct if sample_request.trading_fee_pct is not None else '平台估算'}%</p>
 <p class="batch-summary">{escape(summary)}</p>
 <section class="panel contribution-panel"><h2>综合风险分与贡献</h2>
-<p>{_ROUNDING_NOTE}</p>
-<ul class="contribution-legend">{legend}</ul><div class="score-scale"><span>0 分</span><span>100 分</span></div>
+<p>{CONTRIBUTION_ROUNDING_NOTE}</p>
+{render_contribution_scale(legend_keys)}
 {''.join(score_bars)}</section>
 <div class="charts"><section class="panel"><h2>预计综合成本</h2><div class="scale"><span>较低</span><span class="scale-key green"></span><span>较高</span></div>{''.join(cost_bars)}</section><section class="panel"><h2>24h波动历史分位</h2><div class="scale"><span>较低</span><span class="scale-key orange"></span><span>较高</span></div>{''.join(vol_bars)}{''.join(volatility_notes)}</section></div>
 <h2>四类风险矩阵</h2><div class="table-wrap"><table class="matrix"><thead><tr><th>交易对</th><th>成交</th><th>波动</th><th>结算</th><th>证据</th></tr></thead><tbody>{''.join(matrix_rows)}</tbody></table></div>

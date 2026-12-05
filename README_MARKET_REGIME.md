@@ -261,9 +261,11 @@ The page contains:
 
 The Dashboard is an explanatory research interface. Its parameter selector does not change the formal default or the project's composite risk score.
 
-Newly generated dashboards also include a live **风险贡献度** table. It uses the same order book, candles, and quality checks as the live regime row and the same scoring function as the batch API. The spot score combines execution cost (45%), historical volatility percentile (40%), and evidence quality (15%). Expand a contribution to see its subscore, weight, and any conservative fallback. A failed evidence gate leaves the pair visible without a score or rank. The adjusted EWMA statistics remain part of the baseline view, and the volatility contribution uses the unadjusted historical percentile.
+Newly generated dashboards also include a live **风险贡献度** panel. It uses the same order book, candles, and quality checks as the live regime row and the same scoring function as the batch API. The spot score combines execution cost (45%), historical volatility percentile (40%), and evidence quality (15%). Each pair has a stacked score bar and one **查看计算明细** control for all component scores, weights, and evidence. A failed evidence gate leaves the pair visible without a score or rank. The adjusted EWMA statistics remain part of the baseline view, and the volatility contribution uses the unadjusted historical percentile.
 
 The linked dashboard and screenshot are archived outputs. Rerun the dashboard generator to collect contributions for a new snapshot.
+
+The market risk summary at the top uses the scores and ranking from that same snapshot. The existing local Ollama narrator supplies the wording when available. The dashboard shows a labeled rule-based summary when the model is disabled or unavailable.
 
 ## 11. File Structure
 

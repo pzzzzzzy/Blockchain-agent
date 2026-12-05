@@ -11,9 +11,21 @@ from .clients import MarketDataClient
 from .engine import evidence_finding, execution_finding, overall_decision, volatility_finding
 from .history import HistoryStore
 from .models import AssessmentRequest, GateStatus, utcnow
-from .portfolio import is_score_rankable, score_findings
+from .portfolio import describe_contribution, is_score_rankable, score_findings
 from .quality import assess_quality
 from .regime import RegimeInputs, detect_market_regime, five_minute_return_pct
+
+
+def ordered_live_comparisons(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sort market snapshot rows by comparison score, with unranked pairs last."""
+    return sorted(
+        (row for row in rows if row.get("comparison") is not None),
+        key=lambda row: (
+            row["comparison"]["risk_score"] is None,
+            row["comparison"]["risk_score"] or 0,
+            row["pair"],
+        ),
+    )
 
 
 async def assess_live_regime(
@@ -77,13 +89,22 @@ async def assess_live_regime(
                 volatility_finding(request, volatility, rv_history, gate.confidence),
                 evidence_finding(gate, created_at),
             ]
-            overall, _ = overall_decision(gate, findings)
+            overall, recommendation = overall_decision(gate, findings)
             comparison = {"risk_score": None, "score_breakdown": []}
             if is_score_rankable(gate.status, overall):
                 score, breakdown = score_findings(request.max_total_cost_pct, gate, findings)
+                findings_by_key = {finding.category: finding for finding in findings}
                 comparison = {
                     "risk_score": score,
+                    "overall_level": overall.value,
+                    "recommendation": recommendation,
                     "score_breakdown": [part.model_dump(mode="json") for part in breakdown],
+                    "score_details": {
+                        part.key: describe_contribution(
+                            part, findings_by_key[part.key], gate, request.max_total_cost_pct
+                        )
+                        for part in breakdown
+                    },
                 }
         return {
             "pair": request.pair,

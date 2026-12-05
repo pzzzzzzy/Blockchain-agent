@@ -13,10 +13,11 @@ from .models import (
     GateStatus,
     LLMNarrative,
     PairComparison,
+    RankedRisk,
     RiskFinding,
     RiskLevel,
 )
-from .portfolio import batch_score_summary, is_rankable
+from .portfolio import is_rankable, ranked_score_summary
 
 
 class _NarrativeDraft(BaseModel):
@@ -189,9 +190,18 @@ class LocalDeepSeekNarrator:
             }
 
     async def explain_portfolio(self, comparisons: List[PairComparison]) -> BatchNarrative:
-        locked_prefix = batch_score_summary(comparisons)
-        eligible = [item for item in comparisons if is_rankable(item.assessment)]
-        if not eligible:
+        ranked = [
+            RankedRisk(
+                rank=item.rank, pair=item.pair, risk_score=item.risk_score,
+                overall_level=item.assessment.overall_level, recommendation=item.assessment.recommendation,
+            )
+            for item in comparisons if is_rankable(item.assessment)
+        ]
+        return await self.explain_ranked_portfolio(ranked)
+
+    async def explain_ranked_portfolio(self, ranked: List[RankedRisk]) -> BatchNarrative:
+        locked_prefix = ranked_score_summary([(item.pair, item.risk_score) for item in ranked])
+        if not ranked:
             return BatchNarrative(
                 provider="deterministic-template",
                 model=self.model,
@@ -207,16 +217,7 @@ class LocalDeepSeekNarrator:
                 executive_summary=locked_prefix,
                 fallback_reason="LLM_PROVIDER未启用本地模型",
             )
-        facts = [
-            {
-                "rank": item.rank,
-                "pair": item.pair,
-                "risk_score": item.risk_score,
-                "overall_level": item.assessment.overall_level.value,
-                "recommendation": item.assessment.recommendation,
-            }
-            for item in eligible
-        ]
+        facts = [item.model_dump(mode="json", exclude_none=True) for item in ranked]
         payload = {
             "model": self.model,
             "stream": False,
@@ -242,7 +243,9 @@ class LocalDeepSeekNarrator:
             response.raise_for_status()
             draft = _PortfolioDraft.model_validate_json(response.json()["message"]["content"])
             summary = draft.executive_summary.strip()
-            if locked_prefix not in summary:
+            if not summary:
+                raise ValueError("模型未返回摘要")
+            if not summary.startswith(locked_prefix):
                 summary = f"{locked_prefix} {summary}".strip()
             return BatchNarrative(
                 provider="ollama",

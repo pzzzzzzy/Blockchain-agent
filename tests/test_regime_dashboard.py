@@ -1,11 +1,15 @@
 import asyncio
+import json
+from argparse import Namespace
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock
 
 import httpx
+import pytest
 
 from btc_risk_agent.clients import DataSourceError, MarketDataClient
 from btc_risk_agent.history import HistoryStore, LEGACY_KRAKEN_ARCHIVE_SOURCE
+from btc_risk_agent.llm import LocalDeepSeekNarrator
 from btc_risk_agent.models import (
     AssessmentRequest,
     BatchAssessmentRequest,
@@ -19,6 +23,7 @@ from btc_risk_agent.models import (
 from btc_risk_agent.regime_dashboard import render_market_regime_dashboard
 from btc_risk_agent.regime_live import assess_live_regime
 from btc_risk_agent.service import RiskAssessmentService
+from scripts import live_regime_dashboard
 from scripts.live_regime_dashboard import attach_live_baselines
 
 
@@ -281,8 +286,99 @@ def test_live_dashboard_scores_match_batch_report(monkeypatch, tmp_path):
     }
     html = render_market_regime_dashboard(snapshot)
     contributions = html.split('id="risk-contributions"', 1)[1].split("</section>", 1)[0]
-    assert contributions.index("BTC-USD") < contributions.index("ETH-USD") < contributions.index("SOL-USD")
-    assert '<td>1</td><th scope="row">BTC-USD</th>' in contributions
-    assert '<td>—</td><th scope="row">SOL-USD</th>' in contributions
-    assert "权重 45%" in contributions
-    assert "保守计分 · 有效历史样本不足" in contributions
+    btc, eth, sol = contributions.split('<div class="score-row"')[1:]
+    assert "<strong>BTC-USD</strong>" in btc
+    assert "<strong>ETH-USD</strong>" in eth
+    assert "<strong>SOL-USD</strong>" in sol
+    assert '<div class="track contribution-track"' in btc
+    assert "最大贡献" in btc
+    for scored_row in (btc, eth):
+        assert scored_row.count("<details>") == 1
+        assert "<summary>查看计算明细" in scored_row
+        details = scored_row.split("<details>", 1)[1]
+        assert "半边买卖价差" in details
+        assert "历史分位" in details
+        assert "质量闸门" in details
+        assert "权重 45%" in details
+    assert "保守计分 · 有效历史样本不足" in eth
+    assert "证据不足，未参与排名" in sol
+    assert "<details>" not in sol
+    assert ".contribution-panel .execution{background:#2563eb}" in html
+    assert ".contribution-panel .volatility{background:#ea580c}" in html
+    assert ".contribution-panel .evidence{background:#0d9488}" in html
+
+
+@pytest.mark.parametrize("outcome", ["model", "model_unavailable", "no_rankable_pairs"])
+async def test_live_dashboard_summarizes_its_ranked_snapshot(monkeypatch, tmp_path, outcome):
+    scores = {"ETH-USD": 67.89, "BTC-USD": 31.2, "SOL-USD": None}
+    if outcome == "no_rankable_pairs":
+        scores = dict.fromkeys(scores)
+    model_payloads = []
+
+    async def assess(client, request, history):
+        score = scores[request.pair]
+        return {
+            "pair": request.pair,
+            "market_regime": "normal" if score is not None else "unknown",
+            "triggered_signals": [],
+            "data_quality": "PASS" if score is not None else "FAIL",
+            "confidence": 0.98 if score is not None else 0,
+            "comparison": {
+                "risk_score": score,
+                "score_breakdown": [],
+                "overall_level": "medium",
+                "recommendation": "留意执行成本",
+            },
+        }
+
+    def respond(request):
+        assert request.url.path == "/api/chat"
+        payload = json.loads(request.content)
+        model_payloads.append(json.loads(payload["messages"][1]["content"].split("\n", 1)[1]))
+        if outcome == "model_unavailable":
+            return httpx.Response(503)
+        text = json.dumps({"executive_summary": "风险水平有差异。留意执行成本。"})
+        return httpx.Response(200, json={"message": {"content": text}})
+
+    db_path = tmp_path / "history.db"
+    HistoryStore(str(db_path))
+    history_artifact = tmp_path / "historical.json"
+    history_artifact.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(live_regime_dashboard, "assess_live_regime", assess)
+    monkeypatch.setattr(
+        live_regime_dashboard, "build_http_client",
+        lambda: httpx.AsyncClient(transport=httpx.MockTransport(respond)),
+    )
+    monkeypatch.setattr(
+        live_regime_dashboard, "LocalDeepSeekNarrator",
+        lambda client: LocalDeepSeekNarrator(
+            client, provider="ollama", model="deepseek-r1:1.5b-local"
+        ),
+    )
+
+    await live_regime_dashboard.main(Namespace(
+        history_db=db_path, historical_replay=history_artifact, historical_baseline=history_artifact,
+        sensitivity_report=history_artifact, concurrency=2, retries=0, amount=10_000, venue="kraken",
+        max_total_cost_pct=0.8, trading_fee_pct=0.4, pairs=list(scores), passed_tests=0,
+        output_dir=tmp_path,
+    ))
+    artifact = json.loads((tmp_path / "market-regime-dashboard-data.json").read_text(encoding="utf-8"))
+    html = (tmp_path / "market-regime-dashboard.html").read_text(encoding="utf-8")
+    assert artifact["live_snapshot"]["narrative"]["used_llm"] == (outcome == "model")
+    assert html.index('id="market-summary-title"') < html.index("实时市场快照")
+    card = html.split('<section class="market-summary"', 1)[1].split("</section>", 1)[0]
+    if outcome == "no_rankable_pairs":
+        assert not model_payloads
+        assert "本批次无可靠风险结论" in card
+        assert "最低比较分" not in card
+        return
+    assert len(model_payloads) == 1
+    sent_scores = [(row["rank"], row["pair"], row["risk_score"]) for row in model_payloads[0]]
+    assert sent_scores == [(1, "BTC-USD", 31.2), (2, "ETH-USD", 67.89)]
+    assert "最低比较分" in card and "31.20" in card
+    assert "最高比较分" in card and "67.89" in card
+    assert "SOL-USD" not in card
+    if outcome == "model":
+        assert "DeepSeek 生成" in card and "风险水平有差异" in card
+    else:
+        assert "规则摘要" in card and "因证据不足未参与排名" in card
